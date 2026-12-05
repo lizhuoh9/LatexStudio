@@ -141,6 +141,7 @@ const comments: CommentApi = Object.freeze<CommentApi>({
   list: () => ipcRenderer.invoke(M.list),
   create: input => ipcRenderer.invoke(M.create, input),
   reply: (thread, body) => ipcRenderer.invoke(M.reply, thread, body),
-  setResolved: (thread, resolved) => ipcRenderer.invoke(M.resolve, thread, resolved)
+  setResolved: (thread, resolved) => ipcRenderer.invoke(M.resolve, thread, resolved),
+  setArchived: (thread, archived) => ipcRenderer.invoke(M.archive, thread, archived)
 })
 contextBridge.exposeInMainWorld('paperstudioComments', comments)

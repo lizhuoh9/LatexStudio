@@ -240,6 +240,10 @@ export class WorkspaceController {
       if (args.length !== 2) throw new Error('评论请求无效。')
       return this.comments.setResolved(args[0], args[1])
     }))
+    this.handle(M.archive, (...args) => this.exclusive(() => {
+      if (args.length !== 2) throw new Error('评论请求无效。')
+      return this.comments.setArchived(args[0], args[1])
+    }))
   }
 
   private async libraryState(): Promise<ProjectLibraryState> {

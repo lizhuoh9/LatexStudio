@@ -27,7 +27,11 @@ export interface CommentAnchor {
 interface EventBase { v: 1; id: string; at: string; author: CommentAuthor }
 export type CommentThreadEvent = EventBase & { type: 'thread'; anchor: CommentAnchor; body: string }
 export type CommentReplyEvent = EventBase & { type: 'reply'; thread: string; body: string }
-export type CommentStateEvent = EventBase & { type: 'resolve' | 'reopen'; thread: string }
+/** resolve = marked as fixed, reopen = not fixed after all, archive = everyone agreed the fix is good (only from fixed),
+ * unarchive = back to fixed. Apps before archiving existed count archive/unarchive lines as unreadable.
+ */
+export type CommentStateEvent = EventBase & { type: CommentStateType; thread: string }
+export type CommentStateType = 'resolve' | 'reopen' | 'archive' | 'unarchive'
 export type CommentEvent = CommentThreadEvent | CommentReplyEvent | CommentStateEvent
 
 /** Who new comments will be signed as: the verified session, the last account verified on this device, or nobody. */
@@ -49,10 +53,12 @@ export interface CommentApi {
   create(input: NewCommentThread): Promise<CommentSnapshot>
   reply(thread: string, body: string): Promise<CommentSnapshot>
   setResolved(thread: string, resolved: boolean): Promise<CommentSnapshot>
+  setArchived(thread: string, archived: boolean): Promise<CommentSnapshot>
 }
 
 export const COMMENT_CHANNELS = {
-  list: 'comments:list', create: 'comments:create', reply: 'comments:reply', resolve: 'comments:resolve'
+  list: 'comments:list', create: 'comments:create', reply: 'comments:reply', resolve: 'comments:resolve',
+  archive: 'comments:archive'
 } as const
 
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/
@@ -122,13 +128,16 @@ const EVENT_KEYS = {
   thread: ['v', 'type', 'id', 'at', 'author', 'anchor', 'body'],
   reply: ['v', 'type', 'id', 'at', 'author', 'thread', 'body'],
   resolve: ['v', 'type', 'id', 'at', 'author', 'thread'],
-  reopen: ['v', 'type', 'id', 'at', 'author', 'thread']
+  reopen: ['v', 'type', 'id', 'at', 'author', 'thread'],
+  archive: ['v', 'type', 'id', 'at', 'author', 'thread'],
+  unarchive: ['v', 'type', 'id', 'at', 'author', 'thread']
 } as const
 
 /** Strict parse of one stored event. Anything else (including a newer format) is reported as unreadable, not guessed. */
 export function parseCommentEvent(value: unknown): CommentEvent | null {
-  const type = value && typeof value === 'object' && !Array.isArray(value) ? (value as Fields).type : undefined
-  if (type !== 'thread' && type !== 'reply' && type !== 'resolve' && type !== 'reopen') return null
+  const named = value && typeof value === 'object' && !Array.isArray(value) ? (value as Fields).type : undefined
+  if (typeof named !== 'string' || !Object.hasOwn(EVENT_KEYS, named)) return null
+  const type = named as keyof typeof EVENT_KEYS
   const data = record(value, EVENT_KEYS[type])
   const author = data && commentAuthor(data.author)
   if (!data || data.v !== 1 || !isCommentId(data.id) || !isCommentTime(data.at) || !author) return null

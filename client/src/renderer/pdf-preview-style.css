@@ -1,5 +1,12 @@
 /* Continuous PDF preview: crisp canvas bitmaps + plain-text selection overlay (no annotation/link/script layers). */
-.preview-panel > .pdf-scroll { overflow: auto; overflow-anchor: none; scrollbar-gutter: stable; }
+/* Only the text spans of a page can be selected: a press or a drag over anything else in the PDF area (page
+   margins, the space around and between pages) neither starts a selection nor moves one. */
+.preview-panel > .pdf-scroll { overflow: auto; overflow-anchor: none; scrollbar-gutter: stable; user-select: none; }
+/* While a selection is being dragged out of the PDF text, nothing else in the window can take part in it
+   (pdf-text-selection.ts sets the class): a pointer that strays onto a toolbar or a button leaves it unchanged. */
+body.pdf-text-selecting :not(.textLayer *) { user-select: none !important; }
+/* Editable text ignores user-select, so for the length of the drag the pointer passes through it to what is behind. */
+body.pdf-text-selecting :is(.cm-editor, input, textarea, [contenteditable]) { pointer-events: none !important; }
 .preview-panel > .pdf-scroll.ctrl-pan-mode.can-pan { cursor: grab; }
 .preview-panel > .pdf-scroll.is-panning { cursor: grabbing; user-select: none; }
 .preview-panel > .pdf-scroll.ctrl-pan-mode .textLayer,
@@ -10,11 +17,19 @@
 #pdf-pages .pdf-page canvas { display: block; margin: 0; max-width: none; box-shadow: none; }
 #pdf-pages .textLayer { position: absolute; inset: 0; overflow: clip; opacity: 1; line-height: 1; letter-spacing: normal; word-spacing: normal; text-align: initial; -webkit-text-size-adjust: none; text-size-adjust: none; transform-origin: 0 0; z-index: 1; --min-font-size: 1; --text-scale-factor: calc(var(--total-scale-factor, 1) * var(--min-font-size)); --min-font-size-inv: calc(1 / var(--min-font-size)); }
 #pdf-pages .textLayer :is(span, br) { color: transparent; position: absolute; white-space: pre; cursor: text; transform-origin: 0% 0%; user-select: text; }
+/* A line of text is one font-size high but lines are set about 1.2 apart; the strip between two lines belongs to
+   them (half each), so a press there starts in the nearest line instead of in nothing. Layout is unchanged: the
+   negative margin cancels the padding, and the transform still turns about the text's own top-left corner. */
+#pdf-pages .textLayer span:not(.markedContent) { padding-block: 0.12em; margin-block: -0.12em; transform-origin: 0 0.12em; }
 #pdf-pages .textLayer > :not(.markedContent),
 #pdf-pages .textLayer .markedContent span:not(.markedContent) { z-index: 1; --font-height: 0; font-size: calc(var(--text-scale-factor) * var(--font-height)); --scale-x: 1; --rotate: 0deg; transform: rotate(var(--rotate)) scaleX(var(--scale-x)) scale(var(--min-font-size-inv)); }
 #pdf-pages .textLayer .markedContent { display: contents; }
 #pdf-pages .textLayer ::selection { background: rgba(59, 88, 235, 0.28); color: transparent; }
 #pdf-pages .textLayer br::selection { background: transparent; }
+/* The cover that keeps a drag selection from jumping to the end of the page (see pdf-text-selection.ts). */
 #pdf-pages .textLayer .endOfContent { display: block; position: absolute; inset: 100% 0 0; z-index: 0; cursor: default; user-select: none; }
+#pdf-pages .textLayer.selecting .endOfContent { top: 0; }
+/* During a drag every page is covered, so the selection cannot jump when it first enters the next page. */
+body.pdf-text-selecting #pdf-pages .textLayer .endOfContent { top: 0; }
 #pdf-pages .pdf-sync-highlight { position: absolute; z-index: 3; pointer-events: none; border-radius: 5px; background: rgba(250, 204, 21, 0.42); border: 2px solid #ea580c; box-shadow: 0 0 0 4px rgba(245, 158, 11, 0.28), 0 4px 12px rgba(217, 119, 6, 0.24); animation: pdfSyncPulse 3.5s ease-out forwards; }
 @keyframes pdfSyncPulse { 0% { opacity: 1; transform: scale(1.06); } 12% { opacity: 1; transform: scale(1); } 75% { opacity: 0.94; transform: scale(1); } 100% { opacity: 0; transform: scale(1); } }

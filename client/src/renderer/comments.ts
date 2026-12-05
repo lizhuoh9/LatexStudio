@@ -72,6 +72,7 @@ export class CommentsController {
     this.panel = new CommentPanel({
       submit: body => this.submit(body), cancel: () => { this.draft = null; this.render() },
       reply: (thread, body) => this.reply(thread, body), resolve: (thread, resolved) => this.resolve(thread, resolved),
+      archive: (thread, archived) => this.write('归档评论', api => api.setArchived(thread, archived)),
       focus: thread => this.focus(thread, true), source: thread => this.source(thread)
     })
     this.input = new PdfCommentInput(element<HTMLElement>('pdf-pages').closest<HTMLElement>('.pdf-scroll')!, element<HTMLButtonElement>('pdf-comment-add'), {
@@ -293,6 +294,7 @@ export class CommentsController {
     this.write('发表评论', api => api.create({ anchor, body }), () => {
       if (this.draft === anchor) this.draft = null
       this.active = this.threads.find(thread => !known.has(thread.id))?.id ?? this.active
+      if (this.active) this.panel.reveal(this.active)
       this.render()
     })
   }
@@ -312,6 +314,7 @@ export class CommentsController {
   private focus(thread: string, reveal: boolean): void {
     this.active = thread
     this.marks.setActive(thread)
+    this.panel.reveal(thread)
     this.render()
     const mark = this.placed.get(thread)?.mark
     if (reveal && mark) void this.host.pdf.reveal(mark.page, mark.rects).catch(error => this.host.notify(readableError(error)))

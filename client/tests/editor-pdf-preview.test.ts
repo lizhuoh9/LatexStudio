@@ -40,6 +40,8 @@ class NodeMock {
       : { left: 0, top: 0, width: this.clientWidth, height: this.clientHeight }
   }
   replaceChildren(...nodes: NodeMock[]): void { this.children = nodes }
+  querySelectorAll(): NodeMock[] { return [] }
+  contains(): boolean { return false }
   setAttribute(name: string, value: string): void { this.attributes.set(name, value) }
   addEventListener(name: string, listener: (event?: unknown) => void): void {
     if (!this.handlers.has(name)) this.handlers.set(name, new Set())
@@ -49,7 +51,7 @@ class NodeMock {
   emit(name: string, event?: unknown): void { for (const listener of this.handlers.get(name) ?? []) listener(event) }
   set innerHTML(_value: string) { throw new Error('PDF data must never become markup') }
 }
-let host: NodeMock, scroller: NodeMock, empty: NodeMock, position: NodeMock, browser: NodeMock
+let host: NodeMock, scroller: NodeMock, empty: NodeMock, position: NodeMock, browser: NodeMock, page: NodeMock
 let preview: PdfPreview | null, resizeCallback: (() => void) | undefined
 let surfaces: NodeMock[], notify: Mock<(message: string) => void>, disconnect: Mock<() => void>
 const flush = async (): Promise<void> => { for (let i = 0; i < 100; i++) await Promise.resolve() }
@@ -74,11 +76,12 @@ function source(count = 12, width = 600, height = 800) {
 }
 beforeEach(() => {
   surfaces = []; preview = null; resizeCallback = undefined; notify = vi.fn(); disconnect = vi.fn()
-  host = new NodeMock('div'); scroller = new NodeMock('div'); empty = new NodeMock('div'); position = new NodeMock('span'); browser = new NodeMock('window')
+  host = new NodeMock('div'); scroller = new NodeMock('div'); empty = new NodeMock('div'); position = new NodeMock('span'); browser = new NodeMock('window'); page = new NodeMock('document')
   const nodes = new Map([['pdf-pages', host], ['pdf-empty', empty], ['pdf-position', position]])
   api.getDocument.mockReset(); api.element.mockImplementation((id: string) => nodes.get(id))
   api.text.mockImplementation((id: string, value: string) => { if (id === 'pdf-position') position.textContent = value })
-  vi.stubGlobal('window', { document: { createElement: (tag: string) => { const node = new NodeMock(tag); if (tag === 'canvas') surfaces.push(node); return node } },
+  vi.stubGlobal('window', { document: { createElement: (tag: string) => { const node = new NodeMock(tag); if (tag === 'canvas') surfaces.push(node); return node },
+    addEventListener: page.addEventListener.bind(page), removeEventListener: page.removeEventListener.bind(page), getSelection: () => null, body: page },
     devicePixelRatio: 2, addEventListener: browser.addEventListener.bind(browser), removeEventListener: browser.removeEventListener.bind(browser) })
   vi.stubGlobal('ResizeObserver', class {
     constructor(callback: () => void) { resizeCallback = callback }

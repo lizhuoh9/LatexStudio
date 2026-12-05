@@ -111,6 +111,24 @@ describe('the add-comment button beside a PDF selection', () => {
     expect(button.hidden).toBe(true)
   })
 
+  it('does not pop up under a new press that begins before it has appeared', () => {
+    // Arrange: a selection has just been released, so the button is about to appear.
+    root.emit('pointerup')
+
+    // Act: the next press starts first (a drag in progress must not find the button under the pointer).
+    root.emit('pointerdown', { target: text })
+    vi.runAllTimers()
+    const duringPress = button.hidden
+    root.emit('pointerup'); vi.runAllTimers()
+    const afterRelease = button.hidden
+    root.emit('pointerup'); root.emit('pointerdown', { target: button }); vi.runAllTimers()
+
+    // Assert: nothing while pressed, the button after the release, and pressing the button itself cancels nothing.
+    expect(duringPress).toBe(true)
+    expect(afterRelease).toBe(false)
+    expect(button.hidden).toBe(false)
+  })
+
   it('turns a plain click into a page point for opening highlighted comments', async () => {
     selection.collapsed = true
     scroll.emit('click', { button: 0, ctrlKey: false, metaKey: false, target: text, clientX: 250, clientY: 250 }); await vi.runAllTimersAsync()

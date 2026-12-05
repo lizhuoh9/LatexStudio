@@ -48,6 +48,16 @@ export class WorkspaceComments {
       at: new Date().toISOString(), author, thread: thread as string }))
   }
 
+  /** Archive (everyone agreed the fix is good) or return an archived comment to fixed. Only a fixed comment archives. */
+  async setArchived(thread: unknown, archived: unknown): Promise<CommentSnapshot> {
+    if (typeof archived !== 'boolean') throw new Error('评论状态无效。')
+    const current = await this.requireThread(thread)
+    if ((current.archived !== null) === archived) return this.list()
+    if (archived && !current.resolved) throw new Error('只有标记为已修改的评论才能归档。')
+    return this.write(author => ({ v: 1, type: archived ? 'archive' : 'unarchive', id: randomUUID(),
+      at: new Date().toISOString(), author, thread: thread as string }))
+  }
+
   private async write(build: (author: CommentEvent['author']) => CommentEvent): Promise<CommentSnapshot> {
     const root = this.requireRoot()
     const signer = await this.identity.signer(this.host.account()).catch(() => {

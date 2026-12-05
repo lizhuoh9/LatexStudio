@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { commentBody, parseCommentEvent, serializeCommentEvent, type CommentEvent } from '../src/shared/comment-contracts'
+import { commentBody, parseCommentEvent, serializeCommentEvent, type CommentAuthor, type CommentEvent } from '../src/shared/comment-contracts'
 import { buildThreads } from '../src/shared/comment-threads'
 import { indexPdfPage, locateInPdfPage, locateInSource, quoteKey, stripLatexLine, type PdfTextItem } from '../src/shared/comment-anchor'
 
@@ -15,7 +15,9 @@ describe('stored comment events', () => {
       thread(1, '2026-11-19T10:00:00.000Z'),
       { v: 1, type: 'reply', id: id(2), at: '2026-11-19T10:01:00.000Z', author: bob, thread: id(1), body: '同意\n第二行' },
       { v: 1, type: 'resolve', id: id(3), at: '2026-11-19T10:02:00.000Z', author: { kind: 'local', device: 'a'.repeat(32) }, thread: id(1) },
-      { v: 1, type: 'reopen', id: id(4), at: '2026-11-19T10:03:00.000Z', author: bob, thread: id(1) }
+      { v: 1, type: 'reopen', id: id(4), at: '2026-11-19T10:03:00.000Z', author: bob, thread: id(1) },
+      { v: 1, type: 'archive', id: id(5), at: '2026-11-19T10:04:00.000Z', author: alice, thread: id(1) },
+      { v: 1, type: 'unarchive', id: id(6), at: '2026-11-19T10:05:00.000Z', author: bob, thread: id(1) }
     ]
     for (const event of events) {
       const line = serializeCommentEvent(event)
@@ -77,6 +79,21 @@ describe('thread folding', () => {
       { v: 1, type: 'resolve', id: id(2), at: '2026-11-19T10:01:00.000Z', author: bob, thread: id(1) },
       { v: 1, type: 'reopen', id: id(3), at: '2026-11-19T10:02:00.000Z', author: bob, thread: id(1) }])
     expect(threads[0]!.resolved).toBeNull()
+  })
+
+  it('archives only a fixed thread; unarchiving returns it to fixed and a reopen or new fix clears the archive', () => {
+    const state = (n: number, type: 'resolve' | 'reopen' | 'archive' | 'unarchive', minute: number, author: CommentAuthor = bob): CommentEvent =>
+      ({ v: 1, type, id: id(n), at: `2026-11-19T10:${String(minute).padStart(2, '0')}:00.000Z`, author, thread: id(1) })
+    const fold = (...events: CommentEvent[]) => buildThreads([thread(1, '2026-11-19T10:00:00.000Z'), ...events])[0]!
+    const fixed = { at: '2026-11-19T10:01:00.000Z', author: bob }
+    expect(fold(state(2, 'resolve', 1), state(3, 'archive', 2, alice))).toMatchObject({ resolved: fixed, archived: { at: '2026-11-19T10:02:00.000Z', author: alice } })
+    expect(fold(state(2, 'resolve', 1), state(3, 'archive', 2), state(4, 'unarchive', 3))).toMatchObject({ resolved: fixed, archived: null })
+    expect(fold(state(2, 'resolve', 1), state(3, 'archive', 2), state(4, 'reopen', 3))).toMatchObject({ resolved: null, archived: null })
+    expect(fold(state(2, 'resolve', 1), state(3, 'archive', 2), state(4, 'resolve', 3))).toMatchObject({ archived: null })
+    // Written on a device that had not yet seen the reopen: the later "not fixed" stays in force.
+    expect(fold(state(2, 'resolve', 1), state(3, 'reopen', 2), state(4, 'archive', 3))).toMatchObject({ resolved: null, archived: null })
+    expect(fold(state(2, 'archive', 1))).toMatchObject({ resolved: null, archived: null })
+    expect(fold(state(2, 'resolve', 1), state(3, 'unarchive', 2)).archived).toBeNull()
   })
 })
 

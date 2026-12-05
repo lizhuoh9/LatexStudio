@@ -1,5 +1,5 @@
 import type { PdfTextItem } from '../shared/comment-anchor'
-import { characterEdges, spaceWeights } from '../shared/pdf-text-edges'
+import { characterEdges, SPACE_EM, spaceWeights } from '../shared/pdf-text-edges'
 
 /** Character widths as the window can measure them. */
 export interface GlyphSource {
@@ -23,6 +23,10 @@ const LIGATURES: readonly (readonly [string, string])[] = [['ffi', '\uFB03'], ['
 const LIGATURE_MIN_SHARE = 0.5
 /** The PDF font's widths count as the run's real widths only when it has at least this share of the run's letters. */
 const OWN_COVERAGE = 0.9
+/** The characters CSS `word-spacing` widens. */
+const WORD_SPACE = new Set([' ', '\u00a0'])
+/** Horizontal stretch of a run (font width over font height) outside this range is left to the stock layout. */
+const STRETCH = Object.freeze({ min: 0.5, max: 2 })
 
 /** Measures with an off-screen canvas; every step degrades to "cannot measure" where there is no canvas. */
 class CanvasGlyphs implements GlyphSource {
@@ -70,6 +74,80 @@ class CanvasGlyphs implements GlyphSource {
   }
 }
 
+interface RunStyle { fontFamily?: string; vertical?: boolean }
+interface TextEntry { str?: string; fontName?: string; width?: number; height?: number; transform?: number[] }
+/** Hints for measuring the characters inside one text run; none for vertical, rotated or degenerate runs. */
+export function runFont(entry: { fontName?: string; width?: number; transform: number[] }, styles: Record<string, RunStyle | undefined> | undefined): Pick<PdfTextItem, 'font' | 'family' | 'ems'> {
+  const style = entry.fontName ? styles?.[entry.fontName] : undefined, size = entry.transform[0]!, width = entry.width ?? 0
+  if (!entry.fontName || style?.vertical || !(size > 0) || !(width > 0) || Math.abs(entry.transform[1]!) > size * 1e-3) return {}
+  return { font: entry.fontName, ...(style?.fontFamily ? { family: style.fontFamily } : {}), ems: width / size }
+}
+
+interface TextStyle { fontFamily: string; vertical?: boolean }
+/** A page's text content with each loaded PDF font put in front of its generic family, for PDF.js to lay out the
+ * invisible selectable text with: its characters then sit where the painted glyphs are, instead of where a
+ * stand-in font stretched to the line's width happens to put them. Vertical text, unexpected families and fonts
+ * that are not loaded keep the stock layout. The content passed in is not changed.
+ */
+export function withOwnFonts<Content extends { styles: Record<string, TextStyle> }>(content: Content, loaded: (font: string) => boolean): Content {
+  const styles: Record<string, TextStyle> = {}
+  for (const [font, style] of Object.entries(content.styles)) {
+    const own = !style.vertical && GENERIC.has(style.fontFamily) && OWN_FONT.test(font) && loaded(font)
+    styles[font] = own ? { ...style, fontFamily: `${font}, ${style.fontFamily}` } : style
+  }
+  return { ...content, styles }
+}
+
+/** One run of a page's selectable text as PDF.js laid it out: `stretch` is the font's width over its height
+ * (1 for ordinary text), `span` the element holding the run.
+ */
+export interface LaidOutRun {
+  item: PdfTextItem
+  stretch: number
+  span: { style: { fontFamily: string; wordSpacing: string; setProperty(name: string, value: string): void } }
+}
+
+/** Pairs each text run of a page with the element PDF.js made for it: one element per entry that has text, in
+ * order (marked-content entries have none; PDF.js stops making elements on an extremely long page). `styles` are
+ * the page's ORIGINAL styles, with the generic families. The font height is rounded the way PDF.js rounds it.
+ */
+export function laidOutRuns(content: { items: readonly unknown[]; styles: Record<string, RunStyle | undefined> }, spans: ArrayLike<LaidOutRun['span'] | undefined>): LaidOutRun[] {
+  const runs: LaidOutRun[] = []
+  let made = 0
+  for (const entry of content.items as readonly TextEntry[]) {
+    if (typeof entry.str !== 'string') continue
+    const span = spans[made++], transform = entry.transform
+    if (!span || !entry.str || !Array.isArray(transform) || transform.length < 6) continue
+    const height = Math.round(Math.hypot(transform[2]!, transform[3]!) * 100) / 100
+    runs.push({ span, stretch: height > 0 ? transform[0]! / height : 0,
+      item: { str: entry.str, x: 0, y: 0, width: entry.width ?? 0, height: entry.height ?? 0, ...runFont({ ...entry, transform }, content.styles) } })
+  }
+  return runs
+}
+
+/** The first family of a CSS font list, without quotes. */
+const firstFamily = (list: string): string => (list.split(',')[0] ?? '').trim().replace(/^["']|["']$/g, '')
+
+/** Gives the spaces of each run their real width. PDF.js stretches a whole run evenly to its width, which moves
+ * every letter when the font's space is not the width the line was actually set with (a justified line never is).
+ * With the run in its own font, widening only the spaces puts each letter where the page paints it.
+ * Only a run whose element really is in the run's own font is touched (the measurement assumes it); a run that
+ * cannot be measured exactly keeps the stock layout too. Returns how many runs were adjusted.
+ */
+export function fitWordSpaces(measure: Pick<PdfTextMeasure, 'wordSpacing'>, runs: Iterable<LaidOutRun>): number {
+  let fitted = 0
+  for (const run of runs) {
+    if (!(run.stretch >= STRETCH.min && run.stretch <= STRETCH.max)) continue
+    if (!run.item.font || firstFamily(run.span.style.fontFamily) !== run.item.font) continue
+    const extra = measure.wordSpacing(run.item)
+    if (extra === null) continue
+    run.span.style.wordSpacing = `${extra.toFixed(4)}em`
+    run.span.style.setProperty('--scale-x', run.stretch.toFixed(5))
+    fitted++
+  }
+  return fitted
+}
+
 /** `own`: the run's own font was loaded when it was measured, so measuring again cannot improve on it. */
 interface Measured { own: boolean; edges: Float64Array }
 
@@ -90,6 +168,32 @@ export class PdfTextMeasure {
     // A measurement that failed is not remembered, so a passing canvas hiccup does not leave the run unmeasured.
     if (edges) this.runs.set(item, { own: Boolean(own), edges })
     return edges
+  }
+
+  /** Whether a PDF.js font of this name is loaded in the window (and the name is safe to put in a font list). */
+  hasFont(font: string): boolean { return OWN_FONT.test(font) && this.glyphs.loaded(font) }
+
+  /** How much wider (em; negative for narrower) each word space of the run must be than the space the window
+   * draws, for the run set in its own font to be exactly as wide as the PDF says. Null when the font is not loaded
+   * or lacks too many of the run's letters, when there is no space, or when the result is not a plausible space.
+   */
+  wordSpacing(item: PdfTextItem): number | null {
+    const own = item.font && this.hasFont(item.font) ? item.font : null, run = item.ems ?? Number.NaN
+    const characters = [...item.str]
+    // The window draws a missing character in the family that follows the font; only a generic one is ever put there.
+    const family = item.family && GENERIC.has(item.family) ? item.family : null
+    if (!own || !family || !(run > 0) || characters.length < 2 || characters.length > LIMITS.runCharacters) return null
+    let letters = 0, natural = 0, spaces = 0, glyphs = 0, covered = 0
+    for (const character of characters) {
+      const inOwn = this.ownAdvance(own, character), advance = inOwn ?? this.glyphs.advance(family, character)
+      if (advance === null) return null
+      if (WORD_SPACE.has(character)) { spaces++; natural += advance; continue }
+      letters += advance; glyphs++
+      if (inOwn !== null) covered++
+    }
+    if (spaces === 0 || glyphs === 0 || covered < glyphs * OWN_COVERAGE) return null
+    const space = (run - letters) / spaces
+    return space >= SPACE_EM.min && space <= SPACE_EM.max ? space - natural / spaces : null
   }
 
   fontsChanged(): void { this.glyphs.refresh?.() }

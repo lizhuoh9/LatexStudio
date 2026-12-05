@@ -17,7 +17,7 @@ import { startDomLocalization } from '../src/renderer/i18n-dom'
 
 class NodeMock {
   id = ''; className = ''; textContent = ''; hidden = false; value = ''; type = ''; dateTime = ''; maxLength = 0; rows = 0
-  selectionStart = 0; selectionEnd = 0; parent: NodeMock | null = null; dataset: Record<string, string> = {}
+  selectionStart = 0; selectionEnd = 0; tabIndex = 0; parent: NodeMock | null = null; dataset: Record<string, string> = {}
   style: Record<string, string> = {}; attributes = new Map<string, string>(); children: NodeMock[] = []
   handlers = new Map<string, Set<(event: unknown) => void>>()
   classList = {
@@ -98,6 +98,11 @@ let measuredEdges: ((text: string) => Float64Array) | null
 const snapshot = (): CommentSnapshot => ({ events: [...events], unreadable: 0, identity })
 async function settle(): Promise<void> { for (let i = 0; i < 30; i++) await Promise.resolve(); await Promise.all(tasks.splice(0)); for (let i = 0; i < 30; i++) await Promise.resolve() }
 const cards = (): NodeMock[] => get('comment-list').children
+/** Cards start folded; this unfolds one (a no-op when it is already open). */
+function unfold(card: NodeMock): void {
+  const toggle = card.find(node => node.className === 'comment-toggle')!
+  if (toggle.getAttribute('aria-expanded') === 'false') toggle.click()
+}
 
 beforeEach(() => {
   state.nodes.clear(); state.active = null; tasks = []; events = []; identity = { source: 'session', login: 'alice', id: 42 }
@@ -109,7 +114,8 @@ beforeEach(() => {
     list: vi.fn(async () => snapshot()),
     create: vi.fn(async ({ anchor: value, body }) => { events.push({ v: 1, type: 'thread', id: idOf(events.length + 1), at: `2026-11-19T10:00:0${events.length}.000Z`, author: alice, anchor: value, body }); return snapshot() }),
     reply: vi.fn(async (thread, body) => { events.push({ v: 1, type: 'reply', id: idOf(events.length + 1), at: '2026-11-19T11:00:00.000Z', author: alice, thread, body }); return snapshot() }),
-    setResolved: vi.fn(async (thread, resolved) => { events.push({ v: 1, type: resolved ? 'resolve' : 'reopen', id: idOf(events.length + 1), at: '2026-11-19T12:00:00.000Z', author: alice, thread }); return snapshot() })
+    setResolved: vi.fn(async (thread, resolved) => { events.push({ v: 1, type: resolved ? 'resolve' : 'reopen', id: idOf(events.length + 1), at: '2026-11-19T12:00:00.000Z', author: alice, thread }); return snapshot() }),
+    setArchived: vi.fn(async (thread, archived) => { events.push({ v: 1, type: archived ? 'archive' : 'unarchive', id: idOf(events.length + 1), at: '2026-11-19T13:00:00.000Z', author: alice, thread }); return snapshot() })
   }
   host = {
     api: api as unknown as CommentApi,
@@ -202,8 +208,21 @@ describe('comment workflow in the editor', () => {
     comments.projectChanged(); await settle()
     const provider = vi.mocked(host.pdf.setOverlay).mock.calls[0]![0] as unknown as (page: number) => NodeMock
     expect(provider(1).children.map(node => node.className)).toEqual(['pdf-comment-mark is-open'])
+    expect(get('comment-open-count').textContent).toBe('1')
+    expect(get('comment-resolved-count').textContent).toBe('0')
+    expect(cards()[0]!.className).toContain('is-collapsed')
+    expect(() => cards()[0]!.button('标记为已修改')).toThrow()
+    unfold(cards()[0]!)
+    expect(cards()[0]!.className).not.toContain('is-collapsed')
     cards()[0]!.button('标记为已修改').click(); await settle()
     expect(api.setResolved).toHaveBeenCalledWith(idOf(1), true)
+    expect(cards()).toEqual([])
+    expect(get('comment-status').textContent).toBe('没有未解决的评论。')
+    expect([get('comment-open-count').textContent, get('comment-resolved-count').textContent, get('comment-count').textContent]).toEqual(['0', '1', ''])
+    get('comment-tab-resolved').click()
+    expect(get('comment-tab-resolved').getAttribute('aria-selected')).toBe('true')
+    expect(get('comment-tab-open').getAttribute('aria-selected')).toBe('false')
+    expect(get('comment-status').hidden).toBe(true)
     expect(cards()[0]!.className).toContain('is-resolved')
     expect(cards()[0]!.find(node => node.className.includes('is-fixed'))?.textContent).toBe('已修改')
     expect(cards()[0]!.find(node => node.className === 'comment-resolved-note')?.textContent).toMatch(/^由 @alice 于 .+ 标记为已修改$/)
@@ -217,6 +236,11 @@ describe('comment workflow in the editor', () => {
     expect(provider(1).children).toEqual([])
     cards()[0]!.button('重新打开').click(); await settle()
     expect(api.setResolved).toHaveBeenLastCalledWith(idOf(1), false)
+    expect(cards()).toEqual([])
+    expect(get('comment-status').textContent).toBe('还没有标记为已修改的评论。')
+    get('comment-tab-resolved').emit('keydown', { key: 'ArrowLeft', preventDefault: () => undefined })
+    expect(get('comment-tab-open').getAttribute('aria-selected')).toBe('true')
+    expect(state.active).toBe(get('comment-tab-open'))
     expect(cards()[0]!.className).toContain('is-open')
     expect(provider(1).children.map(node => node.className)).toEqual(['pdf-comment-mark is-open is-active'])
     cards()[0]!.button('回复').click()
@@ -226,8 +250,11 @@ describe('comment workflow in the editor', () => {
     expect(api.reply).toHaveBeenCalledWith(idOf(1), 'Fixed in the latest draft.')
     expect(cards()[0]!.find(node => node.className === 'comment-replies')?.children).toHaveLength(1)
     get('comment-panel').hidden = true
+    get('comment-tab-resolved').click()
+    expect(cards()).toEqual([])
     captured.host!.point(1, { x: 300, y: 95 })
     expect(get('comment-panel').hidden).toBe(false)
+    expect(get('comment-tab-open').getAttribute('aria-selected')).toBe('true')
     expect(cards()[0]!.className).toContain('is-active')
     captured.host!.point(1, { x: 10, y: 10 })
   })
@@ -258,14 +285,15 @@ describe('comment workflow in the editor', () => {
     vi.mocked(host.synctex).mockReturnValue(null)
     captured.host!.comment({ page: 1, quote: 'strong gains', start: { x: 1, y: 1 }, end: { x: 2, y: 2 } }); await settle()
     expect(host.notify).toHaveBeenLastCalledWith('当前 PDF 没有源码位置信息，请重新编译后再评论。')
+    unfold(cards()[0]!)
     const stopLocalization = startDomLocalization()
     setLocale('en')
-    expect(get('comment-summary').textContent).toBe('Open 1 · Fixed 0')
+    expect(get('comment-open-count').textContent).toBe('1')
     expect(cards()[0]!.button('Mark as fixed')).toBeDefined()
     expect(cards()[0]!.find(node => node.className === 'comment-author')?.textContent).toBe(`Not signed-in user · ${'c'.repeat(6)}`)
     expect(cards()[0]!.find(node => node.className === 'comment-body')?.textContent).toBe('已修改 位置已失效')
     setLocale('ko')
-    expect(get('comment-summary').textContent).toBe('미해결 1 · 수정됨 0')
+    expect(translate('未解决', 'ko')).toBe('미해결')
     stopLocalization()
   })
 
@@ -277,13 +305,106 @@ describe('comment workflow in the editor', () => {
     let release: (value: CommentSnapshot) => void = () => undefined
     api.list.mockImplementationOnce(() => new Promise<CommentSnapshot>(resolve => { release = resolve }))
     comments.refresh()
+    unfold(cards()[0]!)
     const resolve = cards()[0]!.button('标记为已修改')
     resolve.focus(); resolve.click(); await settle()
-    expect(cards()[0]!.className).toContain('is-resolved')
-    expect(state.active?.className).toBe('comment-reopen')
-    expect(cards()[0]!.contains(state.active)).toBe(true)
+    expect(cards()).toEqual([])
+    expect(state.active).toBe(get('comment-tab-open'))
     release(older); await settle()
+    expect(cards()).toEqual([])
+    get('comment-tab-resolved').click()
     expect(cards()[0]!.className).toContain('is-resolved')
+    const reopen = cards()[0]!.button('重新打开')
+    reopen.focus(); reopen.click(); await settle()
+    expect(state.active).toBe(get('comment-tab-resolved'))
+  })
+
+  it('keeps open and fixed comments on separate sub-pages, moves focus down the list, and shows a new comment', async () => {
+    events = [
+      { v: 1, type: 'thread', id: idOf(1), at: '2026-11-19T10:00:00.000Z', author: alice, anchor, body: 'first' },
+      { v: 1, type: 'thread', id: idOf(2), at: '2026-11-19T10:00:01.000Z', author: alice, anchor: { ...anchor, quote: 'baseline' }, body: 'second' },
+      { v: 1, type: 'resolve', id: idOf(3), at: '2026-11-19T10:00:02.000Z', author: alice, thread: idOf(1) },
+      { v: 1, type: 'reply', id: idOf(4), at: '2026-11-19T10:00:03.000Z', author: alice, thread: idOf(2), body: 'a reply' }]
+    const comments = new CommentsController(host)
+    comments.projectChanged(); await settle()
+    const bodies = (): string[] => cards().map(card => card.find(node => node.className === 'comment-body')!.textContent)
+    expect(bodies()).toEqual(['second'])
+    const folded = cards()[0]!, toggle = (): NodeMock => cards()[0]!.find(node => node.className === 'comment-toggle')!
+    expect(folded.className).toContain('is-collapsed')
+    expect(folded.find(node => node.className.includes('comment-reply-count'))?.textContent).toBe('1 条回复')
+    expect(folded.find(node => node.className === 'comment-replies')).toBeUndefined()
+    expect(toggle().getAttribute('aria-expanded')).toBe('false')
+    toggle().focus(); toggle().click()
+    expect(cards()[0]!.find(node => node.className === 'comment-replies')?.children).toHaveLength(1)
+    expect(cards()[0]!.find(node => node.className.includes('comment-reply-count'))).toBeUndefined()
+    expect(toggle().getAttribute('aria-expanded')).toBe('true')
+    expect(state.active).toBe(toggle())
+    cards()[0]!.button('回复').click()
+    toggle().click()
+    expect(cards()[0]!.className).toContain('is-collapsed')
+    expect(cards()[0]!.querySelector('textarea')).toBeNull()
+    expect([get('comment-open-count').textContent, get('comment-resolved-count').textContent]).toEqual(['1', '1'])
+    expect([get('comment-tab-open').tabIndex, get('comment-tab-resolved').tabIndex]).toEqual([0, -1])
+    get('comment-tab-open').emit('keydown', { key: 'ArrowRight', preventDefault: () => undefined })
+    expect(bodies()).toEqual(['first'])
+    expect([get('comment-tab-open').tabIndex, get('comment-tab-resolved').tabIndex]).toEqual([-1, 0])
+    get('comment-tab-resolved').emit('keydown', { key: 'End', preventDefault: () => undefined })
+    expect(get('comment-tab-archived').tabIndex).toBe(0)
+    expect(get('comment-status').textContent).toBe('还没有归档的评论。修改确认没有问题后，可在“已修改”里归档。')
+    get('comment-tab-archived').emit('keydown', { key: 'Home', preventDefault: () => undefined })
+    expect(get('comment-tab-open').tabIndex).toBe(0)
+    get('comment-tab-open').emit('keydown', { key: 'ArrowRight', preventDefault: () => undefined })
+    get('comment-tab-open').click()
+    captured.host!.comment({ page: 1, quote: 'strong gains', start: { x: 200, y: 96 }, end: { x: 290, y: 96 } }); await settle()
+    get('comment-tab-resolved').click()
+    get('comment-compose-body').value = 'third'
+    get('comment-compose-submit').click(); await settle()
+    expect(get('comment-tab-open').getAttribute('aria-selected')).toBe('true')
+    expect(bodies()).toEqual(expect.arrayContaining(['second', 'third']))
+    unfold(cards()[0]!)
+    const first = cards()[0]!, resolve = first.button('标记为已修改'), remaining = bodies()[1]
+    resolve.focus(); resolve.click(); await settle()
+    expect(bodies()).toEqual([remaining])
+    expect(['comment-resolve', 'comment-toggle']).toContain(state.active?.className)
+    expect(cards()[0]!.contains(state.active)).toBe(true)
+  })
+
+  it('archives a confirmed fix on its own sub-page, can move it back to fixed, and a reopen returns it to open', async () => {
+    events = [{ v: 1, type: 'thread', id: idOf(1), at: '2026-11-19T10:00:00.000Z', author: alice, anchor, body: 'typo' },
+      { v: 1, type: 'resolve', id: idOf(2), at: '2026-11-19T11:00:00.000Z', author: alice, thread: idOf(1) }]
+    const comments = new CommentsController(host)
+    comments.projectChanged(); await settle()
+    const counts = (): string[] => ['open', 'resolved', 'archived'].map(tab => get(`comment-${tab}-count`).textContent)
+    expect(counts()).toEqual(['0', '1', '0'])
+    get('comment-tab-resolved').click(); unfold(cards()[0]!)
+    expect(() => cards()[0]!.button('标记为已修改')).toThrow()
+    const archive = cards()[0]!.button('确认无误，归档')
+    archive.focus(); archive.click(); await settle()
+    expect(api.setArchived).toHaveBeenCalledWith(idOf(1), true)
+    expect(counts()).toEqual(['0', '0', '1'])
+    expect(cards()).toEqual([])
+    expect(state.active).toBe(get('comment-tab-resolved'))
+    get('comment-tab-resolved').emit('keydown', { key: 'ArrowRight', preventDefault: () => undefined })
+    expect(get('comment-tab-archived').getAttribute('aria-selected')).toBe('true')
+    const card = cards()[0]!
+    expect(card.className).toContain('is-archived')
+    expect(card.find(node => node.className.includes('comment-badge is-archived'))?.textContent).toBe('已归档')
+    expect(card.find(node => node.className === 'comment-archived-note')?.textContent).toMatch(/^由 @alice 于 .+ 归档$/)
+    expect(card.find(node => node.className === 'comment-resolved-note')).toBeDefined()
+    const provider = vi.mocked(host.pdf.setOverlay).mock.calls[0]![0] as unknown as (page: number) => NodeMock
+    expect(provider(1).children).toEqual([])
+    cards()[0]!.button('移回已修改').click(); await settle()
+    expect(api.setArchived).toHaveBeenLastCalledWith(idOf(1), false)
+    expect(counts()).toEqual(['0', '1', '0'])
+    expect(get('comment-status').textContent).toBe('还没有归档的评论。修改确认没有问题后，可在“已修改”里归档。')
+    get('comment-tab-resolved').click()
+    cards()[0]!.button('确认无误，归档').click(); await settle()
+    get('comment-tab-archived').click()
+    cards()[0]!.button('重新打开').click(); await settle()
+    expect(api.setResolved).toHaveBeenLastCalledWith(idOf(1), false)
+    expect(counts()).toEqual(['1', '0', '0'])
+    expect(get('comment-count').textContent).toBe('1')
+    expect(provider(1).children.map(node => node.className)).toEqual(['pdf-comment-mark is-open'])
   })
 
   it('ignores selections while a new PDF is loading and keeps typed text when the selection changes', async () => {
@@ -344,6 +465,9 @@ describe('comment markup and catalog', () => {
   it('adds one comment toggle beside the log toggle, a hidden panel inside the PDF column and a hidden add button', () => {
     expect(markup).toMatch(/<button id="log-open"[^>]*>日志<\/button><button id="comments-open" class="text-button" aria-controls="comment-panel" aria-expanded="false"/)
     expect(markup).toMatch(/<aside id="comment-panel" class="comment-panel" aria-labelledby="comment-title" hidden>/)
+    expect(markup).toMatch(/<div class="comment-tabs" role="tablist" aria-label="评论分类"><button id="comment-tab-open" [^>]*role="tab" aria-selected="true" aria-controls="comment-list">未解决<span id="comment-open-count"/)
+    expect(markup).toMatch(/<button id="comment-tab-resolved" [^>]*role="tab" aria-selected="false" aria-controls="comment-list" tabindex="-1">已修改<span id="comment-resolved-count"/)
+    expect(markup).toMatch(/<button id="comment-tab-archived" [^>]*role="tab" aria-selected="false" aria-controls="comment-list" tabindex="-1">已归档<span id="comment-archived-count"/)
     expect(markup).toMatch(/<button id="pdf-comment-add"[^>]* hidden>添加评论<\/button>/)
     expect(markup.indexOf('id="comment-panel"')).toBeGreaterThan(markup.indexOf('class="pdf-scroll"'))
     expect(markup.indexOf('id="comment-panel"')).toBeLessThan(markup.indexOf('id="history-files"'))
@@ -352,7 +476,8 @@ describe('comment markup and catalog', () => {
     for (const text of ['评论', '打开或收起评论', '关闭评论', '写下评论…', '评论内容', '发表评论', '评论列表', '添加评论', '为选中的文字添加评论',
       '已修改', '位置已失效', '编译后显示位置', '标记为已修改', '重新打开', '回复', '发送', '跳到源码', '写下回复…', '回复内容',
       '在 PDF 中显示此处', '打开论文项目后可使用评论。', '已自动合并双方的评论并同步到 GitHub。', '自动合并评论记录',
-      '未解决 3 · 已修改 1', '将以 @alice 署名', '当前未登录，将以本机最近验证的账号 @alice 署名', '由 @bob 于 2026/11/19 10:00 标记为已修改',
+      '未解决', '评论分类', '展开评论', '收起评论', '3 条回复', '已归档', '确认无误，归档', '移回已修改', '归档评论',
+      '只有标记为已修改的评论才能归档。', '还没有归档的评论。修改确认没有问题后，可在“已修改”里归档。', '由 @bob 于 2026/11/20 10:00 归档', '没有未解决的评论。', '还没有标记为已修改的评论。', '将以 @alice 署名', '当前未登录，将以本机最近验证的账号 @alice 署名', '由 @bob 于 2026/11/19 10:00 标记为已修改',
       '2 条评论记录无法读取（可能来自更新的版本或已损坏），原文件已保留，未做修改。', '原位置：chapters/intro.tex 第 12 行附近', '未登录用户 · abcdef']) {
       expect(translate(text, locale), text).not.toMatch(/[\u3400-\u9fff]/)
     }

@@ -22,11 +22,20 @@ export interface CommentPanelActions {
   cancel(): void
   reply(thread: string, body: string): void
   resolve(thread: string, resolved: boolean): void
+  archive(thread: string, archived: boolean): void
   focus(thread: string): void
   source(thread: string): void
 }
 
-interface FocusedControl { thread: string; selector: string; start: number; end: number }
+interface FocusedControl { thread: string; index: number; selector: string; start: number; end: number }
+/** The two sub-pages of the list: open comments and comments marked as fixed. View-only, never persisted. */
+type CommentTab = 'open' | 'resolved' | 'archived'
+const TABS: readonly CommentTab[] = ['open', 'resolved', 'archived']
+const tabOf = (thread: CommentThread): CommentTab => thread.archived ? 'archived' : thread.resolved ? 'resolved' : 'open'
+const EMPTY_TAB: Record<CommentTab, string> = { open: '没有未解决的评论。', resolved: '还没有标记为已修改的评论。',
+  archived: '还没有归档的评论。修改确认没有问题后，可在“已修改”里归档。' }
+/** The buttons that change a card's state; when one turns into another, focus stays in this slot. */
+const STATE_ACTIONS = ['.comment-resolve', '.comment-reopen', '.comment-archive', '.comment-unarchive']
 /** Cards drawn at once; a huge (possibly hostile) comment log must not build tens of thousands of DOM nodes. */
 const MAX_CARDS = 500
 const time = (at: string): string => {
@@ -58,11 +67,21 @@ export class CommentPanel {
   private readonly body = element<HTMLTextAreaElement>('comment-compose-body')
   private readonly replyDrafts = new Map<string, string>()
   private readonly replying = new Set<string>()
+  /** Cards the user unfolded (or that were shown on request); every other card starts folded. View-only. */
+  private readonly expanded = new Set<string>()
   private readonly cleanups: (() => void)[] = []
   private draft: CommentAnchor | null = null
   private active: string | null = null
+  private tab: CommentTab = 'open'
+  /** A thread the next render must show: switches to its sub-page and scrolls to it. */
+  private revealing: string | null = null
+  private last: CommentPanelState | null = null
 
   constructor(private readonly actions: CommentPanelActions) {
+    for (const tab of TABS) {
+      this.listen(this.tabButton(tab), 'click', () => this.select(tab))
+      this.listen(this.tabButton(tab), 'keydown', event => this.tabKey(event as KeyboardEvent, tab))
+    }
     this.listen(element('comment-compose-submit'), 'click', () => this.actions.submit(this.body.value))
     this.listen(element('comment-compose-cancel'), 'click', () => this.actions.cancel())
     this.listen(this.body, 'keydown', event => {
@@ -73,18 +92,24 @@ export class CommentPanel {
   }
 
   render(state: CommentPanelState): void {
-    this.summary(state)
+    this.last = state
+    const target = this.revealing ? state.items.find(item => item.thread.id === this.revealing) : undefined
+    this.revealing = null
+    if (target) { this.tab = tabOf(target.thread); this.expanded.add(target.thread.id) }
+    const scrollTo = target?.thread.id ?? (state.active !== this.active ? state.active : null)
+    const items = state.items.filter(item => tabOf(item.thread) === this.tab)
+    this.tabs(state)
+    this.summary(state, items.length)
     this.composer(state)
     const focused = this.focusedControl()
-    const shown = state.items.slice(0, MAX_CARDS)
-    this.list.replaceChildren(...shown.map(item => this.card(item, state.active === item.thread.id)))
+    this.list.replaceChildren(...items.slice(0, MAX_CARDS).map(item => this.card(item, state.active === item.thread.id)))
     if (focused) this.restoreFocus(focused)
-    if (state.active && state.active !== this.active) {
-      this.list.querySelector<HTMLElement>(`[data-thread="${state.active}"]`)?.scrollIntoView?.({ block: 'nearest' })
-    }
+    if (scrollTo) this.list.querySelector<HTMLElement>(`[data-thread="${scrollTo}"]`)?.scrollIntoView?.({ block: 'nearest' })
     this.active = state.active
   }
 
+  /** Shows this thread's card on the next render, switching sub-page if it sits on the other one. */
+  reveal(thread: string): void { this.revealing = thread }
   focusComposer(): void { this.body.focus() }
   clearReply(thread: string): void { this.replyDrafts.delete(thread); this.replying.delete(thread) }
   dispose(): void { for (const cleanup of this.cleanups.splice(0)) cleanup() }
@@ -94,15 +119,46 @@ export class CommentPanel {
     this.cleanups.push(() => node.removeEventListener(type, handler))
   }
 
-  private summary(state: CommentPanelState): void {
-    const open = state.items.filter(item => !item.thread.resolved).length
-    uiText(element('comment-summary'), `未解决 ${open} · 已修改 ${state.items.length - open}`)
+  private tabButton(tab: CommentTab): HTMLButtonElement { return element<HTMLButtonElement>(`comment-tab-${tab}`) }
+
+  private select(tab: CommentTab): void {
+    if (tab === this.tab) return
+    this.tab = tab
+    if (this.last) this.render(this.last)
+  }
+
+  /** Arrow keys, Home and End move between the two sub-pages, as in an ordinary tab list. */
+  private tabKey(event: KeyboardEvent, tab: CommentTab): void {
+    const index = TABS.indexOf(tab)
+    const next = event.key === 'ArrowRight' ? TABS[(index + 1) % TABS.length]
+      : event.key === 'ArrowLeft' ? TABS[(index + TABS.length - 1) % TABS.length]
+        : event.key === 'Home' ? TABS[0] : event.key === 'End' ? TABS[TABS.length - 1] : undefined
+    if (!next) return
+    event.preventDefault()
+    this.select(next)
+    this.tabButton(next).focus()
+  }
+
+  private tabs(state: CommentPanelState): void {
+    const counts: Record<CommentTab, number> = { open: 0, resolved: 0, archived: 0 }
+    for (const item of state.items) counts[tabOf(item.thread)] += 1
+    const open = counts.open
+    for (const tab of TABS) {
+      const button = this.tabButton(tab), selected = tab === this.tab
+      button.setAttribute('aria-selected', String(selected))
+      button.tabIndex = selected ? 0 : -1
+      element(`comment-${tab}-count`).textContent = String(counts[tab])
+    }
     element('comment-count').textContent = open ? String(open) : ''
+  }
+
+  private summary(state: CommentPanelState, shown: number): void {
     const status = element('comment-status')
     const message = !state.available ? '打开论文项目后可使用评论。'
       : state.unreadable ? `${state.unreadable} 条评论记录无法读取（可能来自更新的版本或已损坏），原文件已保留，未做修改。`
-        : state.items.length > MAX_CARDS ? '评论较多，列表只显示前 500 条。'
-          : !state.items.length && !state.draft ? '在 PDF 中选中文字，再点“添加评论”即可添加。评论保存在项目文件夹里，同步后合作者可见。' : ''
+        : shown > MAX_CARDS ? '评论较多，列表只显示前 500 条。'
+          : !state.items.length && !state.draft ? '在 PDF 中选中文字，再点“添加评论”即可添加。评论保存在项目文件夹里，同步后合作者可见。'
+            : state.items.length && !shown ? EMPTY_TAB[this.tab] : ''
     uiText(status, message)
     status.hidden = !message
   }
@@ -122,19 +178,45 @@ export class CommentPanel {
 
   private card(item: CommentPanelItem, active: boolean): HTMLLIElement {
     const { thread, placement } = item
-    const resolved = thread.resolved !== null, stale = placement.state === 'stale'
-    const card = create('li', `comment-thread ${resolved ? 'is-resolved' : 'is-open'}${stale ? ' is-stale' : ''}${active ? ' is-active' : ''}`)
+    const tab = tabOf(thread), stale = placement.state === 'stale'
+    const card = create('li', `comment-thread is-${tab}${stale ? ' is-stale' : ''}${active ? ' is-active' : ''}`)
     card.dataset.thread = thread.id
-    const quote = create('button', 'comment-quote')
+    const expanded = this.expanded.has(thread.id) || this.replying.has(thread.id)
+    if (!expanded) card.classList.add('is-collapsed')
+    const badges = [tab === 'resolved' ? label('span', 'comment-badge is-fixed', '已修改') : null,
+      tab === 'archived' ? label('span', 'comment-badge is-archived', '已归档') : null,
+      stale ? label('span', 'comment-badge is-stale', '位置已失效') : null,
+      placement.state === 'pending' ? label('span', 'comment-badge', '编译后显示位置') : null,
+      !expanded && thread.replies.length ? label('span', 'comment-badge comment-reply-count', `${thread.replies.length} 条回复`) : null]
+    const text = create('p', 'comment-body'); text.textContent = thread.body
+    card.append(this.cardHead(thread, stale, expanded), this.meta(thread.author, thread.at, badges), text)
+    if (expanded) this.cardDetails(card, thread, placement)
+    return card
+  }
+
+  /** The quote (shows the place in the PDF and expands the card) and a disclosure button that only folds the card. */
+  private cardHead(thread: CommentThread, stale: boolean, expanded: boolean): HTMLDivElement {
+    const head = create('div', 'comment-head'), quote = create('button', 'comment-quote')
     quote.type = 'button'; quote.textContent = `“${thread.anchor.quote}”`
     uiAttribute(quote, 'title', stale ? '原文已找不到，无法在 PDF 中显示' : '在 PDF 中显示此处')
     quote.addEventListener('click', () => this.actions.focus(thread.id))
-    const badges = [resolved ? label('span', 'comment-badge is-fixed', '已修改') : null,
-      stale ? label('span', 'comment-badge is-stale', '位置已失效') : null,
-      placement.state === 'pending' ? label('span', 'comment-badge', '编译后显示位置') : null]
-    const text = create('p', 'comment-body'); text.textContent = thread.body
-    card.append(quote, this.meta(thread.author, thread.at, badges), text)
-    if (stale) {
+    const toggle = create('button', 'comment-toggle')
+    toggle.type = 'button'
+    toggle.setAttribute('aria-expanded', String(expanded))
+    uiAttribute(toggle, 'aria-label', expanded ? '收起评论' : '展开评论')
+    uiAttribute(toggle, 'title', expanded ? '收起评论' : '展开评论')
+    toggle.addEventListener('click', () => {
+      if (expanded) { this.expanded.delete(thread.id); this.replying.delete(thread.id) } else this.expanded.add(thread.id)
+      if (this.last) this.render(this.last)
+    })
+    head.append(quote, toggle)
+    return head
+  }
+
+  /** Everything an expanded card adds below the comment itself: lost position, replies, fixed note and actions. */
+  private cardDetails(card: HTMLLIElement, thread: CommentThread, placement: Placement): void {
+    const stale = placement.state === 'stale'
+    if (placement.state === 'stale') {
       const where = create('p', 'comment-location')
       uiText(where, `原位置：${thread.anchor.file} 第 ${placement.line} 行附近`)
       card.append(where)
@@ -152,9 +234,13 @@ export class CommentPanel {
       uiFormattedText(note, () => translate(`由 ${authorName(by.author)} 于 ${time(by.at)} 标记为已修改`))
       card.append(note)
     }
+    if (thread.archived) {
+      const note = create('p', 'comment-archived-note'), by = thread.archived
+      uiFormattedText(note, () => translate(`由 ${authorName(by.author)} 于 ${time(by.at)} 归档`))
+      card.append(note)
+    }
     card.append(this.actionRow(thread, stale))
     if (this.replying.has(thread.id)) card.append(this.replyForm(thread.id))
-    return card
   }
 
   private meta(author: CommentAuthor, at: string, badges: (HTMLElement | null)[]): HTMLDivElement {
@@ -167,9 +253,11 @@ export class CommentPanel {
   }
 
   private actionRow(thread: CommentThread, stale: boolean): HTMLDivElement {
-    const row = create('div', 'comment-actions'), resolved = thread.resolved !== null
-    row.append(action(resolved ? 'comment-reopen' : 'comment-resolve', resolved ? '重新打开' : '标记为已修改',
-      () => this.actions.resolve(thread.id, !resolved)))
+    const row = create('div', 'comment-actions'), tab = tabOf(thread)
+    if (tab === 'open') row.append(action('comment-resolve', '标记为已修改', () => this.actions.resolve(thread.id, true)))
+    if (tab === 'resolved') row.append(action('comment-archive', '确认无误，归档', () => this.actions.archive(thread.id, true)))
+    if (tab === 'archived') row.append(action('comment-unarchive', '移回已修改', () => this.actions.archive(thread.id, false)))
+    if (tab !== 'open') row.append(action('comment-reopen', '重新打开', () => this.actions.resolve(thread.id, false)))
     row.append(action('comment-reply-toggle', '回复', () => {
       if (this.replying.has(thread.id)) this.replying.delete(thread.id); else this.replying.add(thread.id)
       const card = this.list.querySelector<HTMLElement>(`[data-thread="${thread.id}"]`)
@@ -200,25 +288,34 @@ export class CommentPanel {
   private focusedControl(): FocusedControl | null {
     const active = document.activeElement as HTMLElement | null
     if (!active || !this.list.contains(active)) return null
-    const thread = active.closest?.<HTMLElement>('[data-thread]')?.dataset.thread
-    if (!thread) return null
+    const card = active.closest?.<HTMLElement>('[data-thread]'), thread = card?.dataset.thread
+    if (!card || !thread) return null
+    const index = Array.prototype.indexOf.call(this.list.children, card) as number
     if (active.tagName === 'TEXTAREA') {
       const input = active as HTMLTextAreaElement
-      return { thread, selector: 'textarea', start: input.selectionStart, end: input.selectionEnd }
+      return { thread, index, selector: 'textarea', start: input.selectionStart, end: input.selectionEnd }
     }
     const role = active.className.split(/\s+/).find(name => name.startsWith('comment-'))
-    return role ? { thread, selector: `.${role}`, start: 0, end: 0 } : { thread, selector: '.comment-quote', start: 0, end: 0 }
+    return { thread, index, selector: role ? `.${role}` : '.comment-quote', start: 0, end: 0 }
   }
 
+  /** Puts focus back on the same control. A card that moved to the other sub-page (marked fixed or reopened) hands
+   * focus to the card now in its place, else to the current sub-page's tab, so keyboard work continues down the list.
+   */
   private restoreFocus(focused: FocusedControl): void {
-    const card = this.list.querySelector<HTMLElement>(`[data-thread="${focused.thread}"]`)
-    // A resolve button turns into reopen (and back): keep focus on the same action slot.
-    const target = card?.querySelector<HTMLElement>(focused.selector) ??
-      (focused.selector === '.comment-resolve' || focused.selector === '.comment-reopen' ? card?.querySelector<HTMLElement>('.comment-resolve, .comment-reopen') : null) ??
-      card?.querySelector<HTMLElement>('.comment-quote')
+    const same = this.list.querySelector<HTMLElement>(`[data-thread="${focused.thread}"]`)
+    const cards = this.list.children
+    const card = same ?? (cards.length ? cards[Math.min(Math.max(focused.index, 0), cards.length - 1)] as HTMLElement : null)
+    if (!card) { this.tabButton(this.tab).focus(); return }
+    const selector = !same && focused.selector === 'textarea' ? '.comment-quote' : focused.selector
+    // A state button turns into another one (resolve, archive, reopen...): keep focus on the same action slot.
+    const target = card.querySelector<HTMLElement>(selector) ??
+      (STATE_ACTIONS.includes(selector) ? card.querySelector<HTMLElement>(STATE_ACTIONS.join(', ')) : null) ??
+      card.querySelector<HTMLElement>(selector === '.comment-quote' ? '.comment-quote' : '.comment-toggle') ??
+      card.querySelector<HTMLElement>('.comment-quote')
     if (!target) return
     target.focus()
-    if (focused.selector === 'textarea') (target as HTMLTextAreaElement).setSelectionRange?.(focused.start, focused.end)
+    if (same && selector === 'textarea') (target as HTMLTextAreaElement).setSelectionRange?.(focused.start, focused.end)
   }
 }
 

@@ -137,6 +137,24 @@ describe('comment operations and signatures', () => {
     await expect(comments.setResolved(thread, 'yes')).rejects.toThrow('评论状态无效')
   })
 
+  it('archives only a fixed comment, once per change, and can return it to fixed or reopen it', async () => {
+    const { comments } = await service()
+    account = { login: 'bob', id: 7 }
+    const thread = (await comments.create({ anchor, body: 'typo' })).events[0]!.id
+    await expect(comments.setArchived(thread, true)).rejects.toThrow('只有标记为已修改的评论才能归档。')
+    await comments.setResolved(thread, true)
+    await comments.setArchived(thread, true)
+    expect((await comments.setArchived(thread, true)).events.filter(item => item.type === 'archive')).toHaveLength(1)
+    expect((await comments.setResolved(thread, true)).events.filter(item => item.type === 'resolve')).toHaveLength(1)
+    await comments.setArchived(thread, false)
+    expect((await comments.setArchived(thread, false)).events.filter(item => item.type === 'unarchive')).toHaveLength(1)
+    await comments.setArchived(thread, true)
+    const reopened = await comments.setResolved(thread, false)
+    expect(reopened.events.map(item => item.type)).toEqual(['thread', 'resolve', 'archive', 'unarchive', 'archive', 'reopen'])
+    await expect(comments.setArchived(thread, 1)).rejects.toThrow('评论状态无效')
+    await expect(comments.setArchived('nope', true)).rejects.toThrow('评论编号无效')
+  })
+
   it('refuses to write when the device record is unreadable and leaves that record untouched', async () => {
     const { comments, data } = await service()
     await writeFile(join(data, 'comment-identity.json'), '{"version":1,"device":"zz","account":null}\n')

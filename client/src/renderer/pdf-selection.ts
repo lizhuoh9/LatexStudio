@@ -30,6 +30,8 @@ export class PdfCommentInput {
   constructor(private readonly scroll: HTMLElement, private readonly button: HTMLButtonElement, private readonly host: PdfCommentInputHost) {
     // A drag that starts in the PDF may end outside it, so the release is watched on the whole document.
     this.listen(document, 'pointerup', () => this.later())
+    // A new press supersedes a button that was about to appear: it must not pop up under a drag in progress.
+    this.listen(document, 'pointerdown', event => { if (event.target !== button && this.timer !== null) { clearTimeout(this.timer); this.timer = null } })
     this.listen(scroll, 'keyup', () => this.later())
     this.listen(scroll, 'scroll', () => this.hide())
     this.listen(scroll, 'click', event => this.click(event as MouseEvent))

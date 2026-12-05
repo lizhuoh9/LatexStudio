@@ -7,7 +7,8 @@ import type { PdfTextItem } from '../shared/comment-anchor'
 import { element, text } from './dom'
 import { readableError } from './editor-model'
 import { uiAttribute } from './i18n-dom'
-import { PdfTextMeasure } from './pdf-text-measure'
+import { fitWordSpaces, laidOutRuns, PdfTextMeasure, runFont, withOwnFonts } from './pdf-text-measure'
+import { PdfTextSelection } from './pdf-text-selection'
 
 GlobalWorkerOptions.workerSrc = workerUrl
 
@@ -25,14 +26,6 @@ export interface PdfDoubleClickLocation { page: number; x: number; y: number; wo
 /** Plain text items of one page in PDF points, top-left origin, as text only (no fonts, links or scripts). */
 export interface PdfPageText { width: number; height: number; items: PdfTextItem[] }
 const MAX_TEXT_ITEMS = 50_000
-
-interface RunStyle { fontFamily?: string; vertical?: boolean }
-/** Hints for measuring the characters inside one text run; none for vertical, rotated or degenerate runs. */
-function runFont(entry: { fontName?: string; width?: number; transform: number[] }, styles: Record<string, RunStyle | undefined> | undefined): Pick<PdfTextItem, 'font' | 'family' | 'ems'> {
-  const style = entry.fontName ? styles?.[entry.fontName] : undefined, size = entry.transform[0]!, width = entry.width ?? 0
-  if (!entry.fontName || style?.vertical || !(size > 0) || !(width > 0) || Math.abs(entry.transform[1]!) > size * 1e-3) return {}
-  return { font: entry.fontName, ...(style?.fontFamily ? { family: style.fontFamily } : {}), ems: width / size }
-}
 
 function extractPdfWord(target: EventTarget | null): string | undefined {
   const selected = typeof window.getSelection === 'function' ? window.getSelection()?.toString() ?? '' : ''
@@ -69,6 +62,7 @@ export class PdfPreview {
   private lastListenerError = ''
   private texts = new Map<number, Promise<PdfPageText | null>>()
   private readonly measure = new PdfTextMeasure()
+  private readonly selection: PdfTextSelection
   /** Where each character sits inside a text run from `pageText` (see PdfTextMeasure). */
   readonly textEdges = this.measure.edges
   private host = element('pdf-pages')
@@ -126,6 +120,7 @@ export class PdfPreview {
   constructor(private notify: (message: string) => void, private onDoubleClick?: (location: PdfDoubleClickLocation) => void) {
     if (!this.scroll) throw new Error('缺少 PDF 滚动容器')
     this.host.classList.add('pdf-page-stack')
+    this.selection = new PdfTextSelection(this.host, window.document, window)
     this.scroll.addEventListener('scroll', this.onScroll, { passive: true })
     this.scroll.addEventListener('wheel', this.onWheel, { passive: false })
     this.scroll.addEventListener('pointerdown', this.onPointerDown)
@@ -566,7 +561,7 @@ export class PdfPreview {
     const previousCanvas = slot.canvas, previousPage = slot.page, previousTextLayer = slot.textLayer
     previousTextLayer?.cancel()
     let textNode: HTMLDivElement | null = null
-    if (typeof TextLayer === 'function' && (typeof page.streamTextContent === 'function' || typeof page.getTextContent === 'function')) {
+    if (typeof TextLayer === 'function' && typeof page.getTextContent === 'function') {
       textNode = window.document.createElement('div')
       textNode.className = 'textLayer'
       textNode.style?.setProperty?.('--total-scale-factor', String(slot.width / base.width))
@@ -582,26 +577,38 @@ export class PdfPreview {
       if (this.current(owner, slot, version)) {
         slot.rendered = version
         this.pageRendered(slot.number)
-        if (textNode && typeof TextLayer === 'function') {
-          const cssViewport = page.getViewport({ scale: slot.width / base.width })
-          const textSource = typeof page.streamTextContent === 'function' ? page.streamTextContent() : await page.getTextContent()
-          if (this.current(owner, slot, version) && slot.textNode === textNode) {
-            const layer = new TextLayer({ textContentSource: textSource, container: textNode, viewport: cssViewport })
-            slot.textLayer = layer
-            try { await layer.render() } catch { if (this.current(owner, slot, version)) { slot.textLayer = null } }
-          }
-        }
+        if (textNode && typeof TextLayer === 'function') await this.renderText(owner, slot, version, page, textNode, slot.width / base.width)
       }
     } catch (error) { if (this.current(owner, slot, version)) throw error } finally {
       if (this.drawing === drawing) this.drawing = null
       if (!this.current(owner, slot, version) || slot.rendered !== version) {
         if (slot.canvas === canvas) {
-          slot.textLayer?.cancel(); slot.textLayer = null; slot.textNode = null
+          this.dropText(slot)
           slot.canvas = null; slot.page = null; slot.node.replaceChildren(...this.slotChildren(slot))
         }
         canvas.width = 0; canvas.height = 0; page.cleanup()
       }
     }
+  }
+
+  /** The selectable text may have been built by `renderText` since this page's render began. */
+  private dropText(slot: PageSlot): void { slot.textLayer?.cancel(); slot.textLayer = null; slot.textNode = null }
+
+  /** Builds the page's selectable text. It runs after the page is painted, so the page's fonts are loaded and the
+   * text is laid out with those same fonts. A page whose text cannot be read or laid out is still a good page:
+   * it just has no selectable text.
+   */
+  private async renderText(owner: PDFDocumentProxy, slot: PageSlot, version: number, page: PDFPageProxy, textNode: HTMLDivElement, scale: number): Promise<void> {
+    try {
+      const content = await page.getTextContent()
+      if (!this.current(owner, slot, version) || slot.textNode !== textNode) return
+      const layer = new TextLayer({ textContentSource: withOwnFonts(content, font => this.measure.hasFont(font)), container: textNode, viewport: page.getViewport({ scale }) })
+      slot.textLayer = layer
+      await layer.render()
+      this.selection.cover(textNode)
+      // Fine adjustment only: when it fails the text keeps the layout PDF.js gave it.
+      try { fitWordSpaces(this.measure, laidOutRuns(content, layer.textDivs)) } catch { /* stock layout stays */ }
+    } catch { if (this.current(owner, slot, version)) slot.textLayer = null }
   }
 
   private current(owner: PDFDocumentProxy, slot: PageSlot, version: number): boolean {
@@ -667,6 +674,7 @@ export class PdfPreview {
     this.disposed = true
     this.pan = null
     this.clearHighlight()
+    this.selection.dispose()
     this.scroll?.removeEventListener('scroll', this.onScroll)
     this.scroll?.removeEventListener('wheel', this.onWheel)
     this.scroll?.removeEventListener('pointerdown', this.onPointerDown)
