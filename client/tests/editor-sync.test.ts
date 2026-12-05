@@ -6,12 +6,12 @@ import type { Documents } from '../src/renderer/documents'
 import type { Dialogs } from '../src/renderer/dialogs'
 
 const dom = vi.hoisted(() => ({
-  handlers: new Map<string, () => void>(), nodes: new Map<string, { value: string; open: boolean; hidden: boolean; disabled: boolean; setAttribute: ReturnType<typeof vi.fn>; focus: ReturnType<typeof vi.fn>; showModal: ReturnType<typeof vi.fn>; addEventListener: ReturnType<typeof vi.fn>; replaceChildren: ReturnType<typeof vi.fn>; append: ReturnType<typeof vi.fn> }>()
+  handlers: new Map<string, () => void>(), nodes: new Map<string, { value: string; open: boolean; hidden: boolean; disabled: boolean; dataset: Record<string, string>; setAttribute: ReturnType<typeof vi.fn>; focus: ReturnType<typeof vi.fn>; showModal: ReturnType<typeof vi.fn>; addEventListener: ReturnType<typeof vi.fn>; replaceChildren: ReturnType<typeof vi.fn>; append: ReturnType<typeof vi.fn> }>()
 }))
 vi.mock('../src/renderer/dom', () => ({
   button: (id: string, handler: () => void) => dom.handlers.set(id, handler),
   element: (id: string) => {
-    if (!dom.nodes.has(id)) dom.nodes.set(id, { value: '', open: true, hidden: true, disabled: false, setAttribute: vi.fn(), focus: vi.fn(), showModal: vi.fn(), addEventListener: vi.fn(), replaceChildren: vi.fn(), append: vi.fn() })
+    if (!dom.nodes.has(id)) dom.nodes.set(id, { value: '', open: true, hidden: true, disabled: false, dataset: {}, setAttribute: vi.fn(), focus: vi.fn(), showModal: vi.fn(), addEventListener: vi.fn(), replaceChildren: vi.fn(), append: vi.fn() })
     return dom.nodes.get(id)
   },
   text: vi.fn(), listItem: (label: string, detail: string) => ({ label, detail })

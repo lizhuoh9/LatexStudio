@@ -112,4 +112,20 @@ describe('published Mac download is one Apple Silicon DMG, never an application 
     for (const text of ['应用程序', '隐私与安全性', '仍要打开', '关于本机', '不支持 Intel 芯片', '未完成 Apple 公证', '可以本地编译', '自检']) expect(notes).toContain(text)
     expect(notes).not.toMatch(/xattr|spctl|sudo|终端/)
   })
+  it('puts one shared download table first, then collapsed English, Korean and Chinese sections in that order', () => {
+    const notes = renderReleaseNotes(readFileSync('../docs/RELEASE-NOTES.md', 'utf8'), 'v1.2.3')
+    const base = 'https://github.com/lizhuoh9/LatexStudio/releases/download/v1.2.3/'
+    for (const file of [artifactName('1.2.3', 'arm64'), 'LatexStudio-1.2.3-win-x64-setup.exe']) {
+      expect(notes.split(`(${base}${file})`)).toHaveLength(2)
+      expect(notes.indexOf(`(${base}${file})`)).toBeLessThan(notes.indexOf('<details>'))
+    }
+    const [en, ko, zh] = ['<summary><b>English</b>', '<summary><b>한국어</b>', '<summary><b>中文</b>'].map(mark => notes.indexOf(mark))
+    expect(en).toBeGreaterThan(0)
+    expect(en).toBeLessThan(ko)
+    expect(ko).toBeLessThan(zh)
+    const english = notes.slice(en, ko), korean = notes.slice(ko, zh)
+    for (const text of ['Applications', 'Privacy & Security', 'Open Anyway', 'About This Mac', "What's new in 1.2.3"]) expect(english).toContain(text)
+    for (const text of ['응용 프로그램', '개인정보 보호 및 보안', '그래도 열기', '이 Mac에 관하여', '1.2.3의 새 기능']) expect(korean).toContain(text)
+    expect(english + korean).not.toMatch(/xattr|spctl|sudo|Terminal|터미널/)
+  })
 })

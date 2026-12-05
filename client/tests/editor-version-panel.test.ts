@@ -56,6 +56,7 @@ beforeEach(async () => {
     summary: 'Changed introduction', beforeRevision: 'before', afterRevision: 'after' }, before: 'old\nline', after: 'restored\nline' }
   api = { revisions: vi.fn(async () => [detail.entry]), revisionDetail: vi.fn(async () => detail),
     restoreRevision: vi.fn(async () => { disk = { ...disk, content: detail.after, revision: 'restored-revision' }; return disk }),
+    restoreProject: vi.fn(async () => { disk = { ...disk, content: detail.after, revision: 'project-restored' }; return { restored: ['main.tex'], unchanged: 0, missing: [], untracked: [] } }),
     readFile: vi.fn(async () => ({ ...disk })), files: vi.fn(async () => [{ path: 'main.tex', kind: 'text', size: 7 }]),
     saveFile: vi.fn(async (path: string, content: string) => { disk = { path, content, revision: 'saved-draft' }; return { ...disk } }),
     setDirty: vi.fn(), onEvent: vi.fn((handler: (event: WorkspaceEvent) => void) => { receive = handler; return vi.fn() }) } as unknown as WorkspaceApi
@@ -89,21 +90,22 @@ describe('shared file versions and bounded text-only comparisons', () => {
     expect(fields.find(node => node.className === 'revision-kind')?.textContent).toBe('保存修改')
     expect(fields.find(node => node.className === 'revision-author')?.textContent).toBe('<img src=x>')
     expect(fields.find(node => node.className === 'revision-summary')?.textContent).toBe('Changed introduction')
-    expect(row.title).toContain('OS 显示名，未经认证')
+    expect(row.title).toContain('<img src=x>')
+    expect(row.title).not.toContain('未经认证')
     expect(dom.get('history-source').textContent).toContain(detail.after)
     expect(dom.get('history-source')).not.toHaveProperty('innerHTML')
   })
   it('labels external edits as unknown even when an author field is present', async () => {
     detail.entry.kind = 'external'; detail.entry.author = 'untrusted attribution'
     await select()
-    expect(dom.get('revision-description').textContent).toContain('作者未知（无法溯源）')
+    expect(dom.get('revision-description').textContent).toContain('作者未知')
     expect(dom.get('revision-list').children[0]?.textContent).not.toContain('untrusted attribution')
   })
   it('identifies Git entries as commit authors rather than authenticated editors', async () => {
     detail.entry.id = 'git:abc:main.tex'
     await select()
     expect(dom.get('revision-description').textContent).toContain('提交作者：alice')
-    expect(revisionButton().title).toContain('非逐次编辑来源')
+    expect(revisionButton().title).toContain('提交作者：alice')
     expect(descendants(revisionButton()).find(node => node.className === 'revision-author')?.textContent).toBe('提交 · alice')
   })
   it('bounds long display comparisons without changing stored content', () => {
@@ -301,6 +303,84 @@ describe('late reads, project changes and close handshakes', () => {
     dom.handlers.get('revision-restore')!(); await Promise.resolve()
     docs.edited('late draft'); confirm.resolve(true); await pending
     expect(api.restoreRevision).not.toHaveBeenCalled(); expect(docs.buffer.content).toBe('late draft')
+  })
+  describe('restore project to this version', () => {
+    it('is enabled only while a version is chosen, next to the file restore', async () => {
+      await select()
+      expect(dom.get('revision-restore-project').disabled).toBe(false)
+      panel.exit()
+      expect(dom.get('revision-restore-project').disabled).toBe(true)
+      const html = readFileSync('src/renderer/index.html', 'utf8')
+      expect(html).toContain('<button id="revision-restore-project" class="secondary" disabled>将项目恢复至此版本…</button>')
+      expect(readFileSync('src/shared/i18n-ui.ts', 'utf8')).toContain("['将项目恢复至此版本…', 'Restore project to this version…', '프로젝트를 이 버전으로 복원…']")
+    })
+    it('saves the draft first, asks the backend once and reloads the restored files', async () => {
+      await select(); docs.edited('my draft')
+      await click('revision-restore-project')
+      expect(runs.at(-1)).toEqual({ label: '将项目恢复至此版本', freeze: true })
+      expect(api.saveFile).toHaveBeenCalledWith('main.tex', 'my draft', 'current-revision')
+      expect(api.restoreProject).toHaveBeenCalledExactlyOnceWith('version-1')
+      expect(api.restoreRevision).not.toHaveBeenCalled()
+      expect(docs.buffer.content).toBe('restored\nline'); expect(docs.buffer.dirty).toBe(false)
+      expect(notify).toHaveBeenLastCalledWith('已将 1 个文件恢复至所选版本，旧历史仍保留。')
+    })
+    it('keeps the draft and never calls the backend when the save-first prompt is canceled', async () => {
+      await select(); docs.edited('my draft'); vi.mocked(dialogs.confirm).mockResolvedValue(false)
+      await click('revision-restore-project')
+      expect(api.restoreProject).not.toHaveBeenCalled(); expect(docs.buffer.content).toBe('my draft')
+    })
+    it('says so when nothing needed restoring and names kept and missing files by count', async () => {
+      vi.mocked(api.restoreProject).mockResolvedValueOnce({ restored: [], unchanged: 2, missing: ['gone.tex'], untracked: ['new.tex', 'later.tex'] })
+      await select(); vi.mocked(api.readFile).mockClear()
+      await click('revision-restore-project')
+      // One read only: the reloaded list checks which record is "当前". The open document itself is not reloaded.
+      expect(api.readFile).toHaveBeenCalledTimes(1)
+      expect(notify).toHaveBeenLastCalledWith('当前项目与所选版本一致，没有文件需要恢复。 2 个文件在该版本之后才有记录，保持不动。 1 个文件当前已不存在，没有重建。')
+    })
+    it('reloads the history list after a restore that stopped part way, then reports the failure', async () => {
+      await select(); vi.mocked(api.revisions).mockClear()
+      vi.mocked(api.restoreProject).mockRejectedValueOnce(new Error('项目恢复在 ch1.tex 处停止'))
+      await expect(click('revision-restore-project')).rejects.toThrow('项目恢复在 ch1.tex 处停止')
+      expect(api.revisions).toHaveBeenCalled()
+    })
+  })
+  describe('restore outcome kept under the buttons', () => {
+    const outcome = () => dom.get('revision-restore-result')
+    it('tags the record that is the file as it is now and turns off its file restore, without a sentence', async () => {
+      disk = { ...disk, revision: detail.entry.afterRevision }
+      await select()
+      expect(descendants(revisionButton()).find(node => node.className === 'revision-current')?.textContent).toBe('当前')
+      expect(dom.get('revision-restore').disabled).toBe(true)
+      expect(dom.get('revision-restore-project').disabled).toBe(false)
+      expect(outcome().hidden).toBe(true)
+    })
+    it('puts no tag on a record that differs from the file now', async () => {
+      await select()
+      expect(descendants(revisionButton()).some(node => node.className === 'revision-current')).toBe(false)
+      expect(dom.get('revision-restore').disabled).toBe(false)
+    })
+    it('keeps the no-change result of a project restore visible, and hides it when another version is chosen', async () => {
+      vi.mocked(api.restoreProject).mockResolvedValueOnce({ restored: [], unchanged: 1, missing: [], untracked: [] })
+      await select(); expect(outcome().hidden).toBe(true)
+      await click('revision-restore-project')
+      expect(outcome().hidden).toBe(false)
+      expect(outcome().textContent).toBe('当前项目与所选版本一致，没有文件需要恢复。')
+      await choose()
+      expect(outcome().hidden).toBe(true)
+    })
+    it('writes why a restore stopped, as an error, next to the buttons', async () => {
+      await select()
+      vi.mocked(api.restoreProject).mockRejectedValueOnce(new Error('历史记录与所选文件不一致，请刷新后重试。'))
+      await expect(click('revision-restore-project')).rejects.toThrow('不一致')
+      expect(outcome().hidden).toBe(false); expect(outcome().dataset['kind']).toBe('error')
+      expect(outcome().textContent).toBe('没有恢复：历史记录与所选文件不一致，请刷新后重试。')
+    })
+    it('says a canceled file restore changed nothing', async () => {
+      await select(); vi.mocked(dialogs.confirm).mockResolvedValueOnce(false)
+      await click('revision-restore')
+      expect(api.restoreRevision).not.toHaveBeenCalled()
+      expect(outcome().textContent).toBe('已取消，文件未修改。')
+    })
   })
   it('refuses mismatched version details without enabling restore', async () => {
     await panel.refresh(); vi.mocked(api.revisionDetail).mockResolvedValue({ ...detail, entry: { ...detail.entry, path: 'other.tex' } })

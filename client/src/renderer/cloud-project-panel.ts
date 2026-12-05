@@ -27,8 +27,7 @@ const TEMPLATE = `
   <div class="cp-row"><label>项目名称 <input id="cp-name" placeholder="my-paper（字母、数字、短横线）" maxlength="100"></label>
   <button id="cp-create" type="button">创建私有合作项目</button></div>
   <div class="cp-row"><label>合作链接 <input id="cp-join-link" type="url" placeholder="粘贴项目分享链接"></label>
-  <button id="cp-join" type="button">加入并下载到本地</button></div>
-  <p class="cp-note">链接不会授予私有项目权限。请先登录并接受合作邀请，再通过链接或项目列表下载。</p></details>
+  <button id="cp-join" type="button">加入并下载到本地</button></div></details>
   <details class="cp-group"><summary>我的项目与合作邀请</summary>
   <div class="cp-row"><button id="cp-projects" type="button">查看我的云端项目</button>
   <button id="cp-invitations" type="button">查看合作邀请</button>
@@ -42,8 +41,7 @@ const TEMPLATE = `
   <button id="cp-invite" type="button">发送合作邀请</button></div></details>
   <div class="cp-row"><button id="cp-sync" type="button">同步当前论文</button>
   <button id="cp-auto" type="button" aria-pressed="false">开启自动同步</button></div>
-  <details class="cp-group"><summary>写作说明（可选）</summary><label><input id="cp-summary" placeholder="保存写作进展" maxlength="500" aria-label="本次写作说明"></label></details>
-  <details class="cp-boundaries"><summary>自动同步与权限</summary><p class="cp-note">仅同步当前论文，每 30 秒检查一次；未保存草稿、冲突、忙碌或退出时跳过。失败后停止，需明确重新开启。链接不授予仓库权限，不提供实时协同编辑。</p></details></section>`
+  <details class="cp-group"><summary>写作说明（可选）</summary><label><input id="cp-summary" placeholder="保存写作进展" maxlength="500" aria-label="本次写作说明"></label></details></section>`
 
 export class CloudProjectPanel {
   private initialized = false

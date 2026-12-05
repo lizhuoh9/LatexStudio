@@ -250,7 +250,7 @@ export class ProjectLibraryPanel {
     let message = ''
     if (cloud && !this.disposed) {
       const local = this.state.projects.length, linked = this.state.projects.filter(entry => this.inAccount(entry)).length
-      if (!cloud.signedIn()) message = '登录 GitHub 后，这里会同时显示你在云端的论文。'
+      if (!cloud.signedIn()) message = ''
       else if (this.cloudState.phase === 'loading') message = '正在读取云端论文…'
       else if (this.cloudState.phase === 'error') message = '云端论文读取失败：'
       else if (this.cloudState.phase === 'ready') message = `本机 ${local} 篇，其中 ${linked} 篇已关联云端、可同步；另有 ${cloudOnly} 篇只在云端，可下载到本地。`

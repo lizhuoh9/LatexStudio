@@ -45,6 +45,8 @@ export const NATIVE_TRANSLATIONS = [
   ['接受后你的账号将成为该私有项目的合作者。不会自动下载或上传本地论文。', 'Accepting makes your account a collaborator on this private project. It will not automatically download or upload local papers.', '수락하면 이 비공개 프로젝트의 공동 작업자가 됩니다. 로컬 논문을 자동으로 다운로드하거나 업로드하지 않습니다.'],
   ['为此项目开启本次会话的自动同步？', 'Enable auto-sync for this project for this session?', '이번 세션 동안 이 프로젝트의 자동 동기화를 켜시겠습니까?'],
   ['App 将在联网且草稿已保存时约每 30 秒尝试提交并交换项目文件。首次失败或冲突会停用，不无限重试；关闭、退出或换项目后需重新开启。', 'While online with the draft saved, the App will try to commit and exchange project files about every 30 seconds. The first failure or conflict disables it; there are no endless retries. Enable it again after closing, signing out or switching projects.', '온라인 상태이며 초안이 저장된 경우 App은 약 30초마다 프로젝트 파일의 커밋과 교환을 시도합니다. 첫 실패나 충돌 시 꺼지며 무한 재시도하지 않습니다. 창 닫기, 로그아웃 또는 프로젝트 전환 후에는 다시 켜야 합니다.'],
+  ['确认恢复项目', 'Restore project', '프로젝트 복원'],
+  ['每个恢复的文件都会新增一条回退记录，旧历史不删除；写入时文件若已变化会停止，不覆盖。', 'Each restored file gets a new restore entry and old history is not deleted. If a file has changed by the time it is written, the restore stops instead of overwriting it.', '복원되는 파일마다 새 복원 기록이 추가되며 이전 이력은 삭제하지 않습니다. 쓰는 시점에 파일이 바뀌어 있으면 덮어쓰지 않고 멈춥니다.'],
 ] as const
 
 export const NATIVE_PATTERNS = [
@@ -57,4 +59,9 @@ export const NATIVE_PATTERNS = [
   ['这个关联不是在这台设备上通过 LatexStudio 建立的（例如文件夹来自他人或其他设备）。确认后，同步会把此文件夹的内容提交并上传到该私有仓库。如果你不认识这个仓库，或这个文件夹不该属于它，请取消。\n文件夹：{0}\n分支：{1}', 'This link was not set up through LatexStudio on this device (for example, the folder came from someone else or another device). After you confirm, syncing commits and uploads this folder\'s contents to that private repository. If you do not recognize this repository, or this folder should not belong to it, cancel.\nFolder: {0}\nBranch: {1}', '이 연결은 이 기기의 LatexStudio에서 만든 것이 아닙니다(예: 다른 사람이나 다른 기기에서 받은 폴더). 확인하면 동기화할 때 이 폴더의 내용을 해당 비공개 저장소에 커밋하고 업로드합니다. 모르는 저장소이거나 이 폴더가 그 저장소의 것이 아니라면 취소하세요.\n폴더: {0}\n브랜치: {1}'],
   ['邀请 {0} 编辑私有项目？', 'Invite {0} to edit the private project?', '{0} 님을 비공개 프로젝트 편집자로 초대하시겠습니까?'],
   ['{0}/{1} 将授予该账号协作写入权限。对方需接受邀请；分享链接本身不授予权限。', 'This account will receive collaborative write access to {0}/{1}. The recipient must accept the invitation; a sharing link alone grants no access.', '이 계정에 {0}/{1}의 협업 쓰기 권한을 부여합니다. 상대방이 초대를 수락해야 하며 공유 링크만으로는 권한이 부여되지 않습니다.'],
+  ['将整个项目恢复至 {0} 的版本？', 'Restore the whole project to the version of {0}?', '프로젝트 전체를 {0} 버전으로 복원하시겠습니까?'],
+  ['将恢复 {0} 个文件：{1}', '{0} files will be restored: {1}', '파일 {0}개를 복원합니다: {1}'],
+  ['{0} 个文件与该版本相同，不变。', '{0} files already match that version and stay unchanged.', '파일 {0}개는 그 버전과 같아 바뀌지 않습니다.'],
+  ['{0} 个文件在历史列表里没有该版本或更早的记录，保持不动：{1}', '{0} files have no record at or before that version in the history list and are left as they are: {1}', '파일 {0}개는 기록 목록에 그 버전이나 그 이전 기록이 없어 그대로 둡니다: {1}'],
+  ['{0} 个文件当前已不存在，不会重建：{1}', '{0} files no longer exist and will not be recreated: {1}', '파일 {0}개는 지금 존재하지 않아 다시 만들지 않습니다: {1}'],
 ] as const

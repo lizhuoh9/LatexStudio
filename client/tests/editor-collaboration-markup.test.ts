@@ -17,15 +17,11 @@ describe('ordinary collaboration account UI stays separate from project authorit
     expect(ordinary).not.toContain('id="github-token"'); expect(ordinary).not.toContain('id="github-url"')
     expect(html).toContain("connect-src 'none'"); expect(html).toContain("frame-src 'none'")
   })
-  it('keeps account/session details collapsed and project authority separate from sign-in', () => {
+  it('shows no account caveat paragraph and keeps project authority separate from sign-in', () => {
     expect(ordinary).toContain('id="cloud-project-workspace"')
-    const detail = ordinary.indexOf('<details id="collaboration-account-details"')
-    expect(detail).toBeGreaterThan(0)
-    expect(ordinary.slice(detail, ordinary.indexOf('>', detail))).not.toContain(' open')
-    const accountDetails = ordinary.slice(detail, ordinary.indexOf('</details>', detail))
-    expect(accountDetails).toContain('操作系统加密保存'); expect(accountDetails).toContain('系统安全存储不可用时仅本次运行有效')
-    expect(accountDetails).toContain('自动续期'); expect(accountDetails).toContain('续期授权失效后需重新登录')
-    expect(accountDetails).toContain('退出账号会移除本机保存的登录，不撤销 GitHub 授权'); expect(accountDetails).toContain('仓库访问范围在项目授权中管理')
+    // The user asked (2026-12-05) to remove explanatory blurbs such as the old "账号与授权" details block.
+    expect(ordinary).not.toContain('collaboration-account-details')
+    expect(ordinary).not.toContain('操作系统加密保存')
     expect(ordinary).toContain('id="collaboration-error" class="collaboration-error" role="alert" hidden')
     expect(panel).toContain("state.phase === 'unconfigured'")
     expect(ordinary).not.toMatch(/id="collaboration-(?:download|share|sync|import)"/)

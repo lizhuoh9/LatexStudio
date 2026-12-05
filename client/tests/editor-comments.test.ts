@@ -350,7 +350,7 @@ describe('comment workflow in the editor', () => {
     expect([get('comment-tab-open').tabIndex, get('comment-tab-resolved').tabIndex]).toEqual([-1, 0])
     get('comment-tab-resolved').emit('keydown', { key: 'End', preventDefault: () => undefined })
     expect(get('comment-tab-archived').tabIndex).toBe(0)
-    expect(get('comment-status').textContent).toBe('还没有归档的评论。修改确认没有问题后，可在“已修改”里归档。')
+    expect(get('comment-status').textContent).toBe('还没有归档的评论。')
     get('comment-tab-archived').emit('keydown', { key: 'Home', preventDefault: () => undefined })
     expect(get('comment-tab-open').tabIndex).toBe(0)
     get('comment-tab-open').emit('keydown', { key: 'ArrowRight', preventDefault: () => undefined })
@@ -396,7 +396,7 @@ describe('comment workflow in the editor', () => {
     cards()[0]!.button('移回已修改').click(); await settle()
     expect(api.setArchived).toHaveBeenLastCalledWith(idOf(1), false)
     expect(counts()).toEqual(['0', '1', '0'])
-    expect(get('comment-status').textContent).toBe('还没有归档的评论。修改确认没有问题后，可在“已修改”里归档。')
+    expect(get('comment-status').textContent).toBe('还没有归档的评论。')
     get('comment-tab-resolved').click()
     cards()[0]!.button('确认无误，归档').click(); await settle()
     get('comment-tab-archived').click()
@@ -477,7 +477,7 @@ describe('comment markup and catalog', () => {
       '已修改', '位置已失效', '编译后显示位置', '标记为已修改', '重新打开', '回复', '发送', '跳到源码', '写下回复…', '回复内容',
       '在 PDF 中显示此处', '打开论文项目后可使用评论。', '已自动合并双方的评论并同步到 GitHub。', '自动合并评论记录',
       '未解决', '评论分类', '展开评论', '收起评论', '3 条回复', '已归档', '确认无误，归档', '移回已修改', '归档评论',
-      '只有标记为已修改的评论才能归档。', '还没有归档的评论。修改确认没有问题后，可在“已修改”里归档。', '由 @bob 于 2026/11/20 10:00 归档', '没有未解决的评论。', '还没有标记为已修改的评论。', '将以 @alice 署名', '当前未登录，将以本机最近验证的账号 @alice 署名', '由 @bob 于 2026/11/19 10:00 标记为已修改',
+      '只有标记为已修改的评论才能归档。', '还没有归档的评论。', '由 @bob 于 2026/11/20 10:00 归档', '没有未解决的评论。', '还没有标记为已修改的评论。', '将以 @alice 署名', '将署名为“未登录用户”', '在 PDF 中选中文字，再点“添加评论”。', '由 @bob 于 2026/11/19 10:00 标记为已修改',
       '2 条评论记录无法读取（可能来自更新的版本或已损坏），原文件已保留，未做修改。', '原位置：chapters/intro.tex 第 12 行附近', '未登录用户 · abcdef']) {
       expect(translate(text, locale), text).not.toMatch(/[\u3400-\u9fff]/)
     }

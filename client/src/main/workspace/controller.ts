@@ -2,14 +2,17 @@ import { app, BrowserWindow, dialog, ipcMain, shell, type IpcMainEvent, type Ipc
 import { readdir } from 'node:fs/promises'
 import { randomUUID } from 'node:crypto'
 import { join } from 'node:path'
-import type { ProjectInfo, RepositoryStatus, TexEnvironment, WorkspaceEvent } from '../../shared/workspace-contracts'
+import type { DocumentSnapshot, ProjectInfo, RepositoryStatus, TexEnvironment, WorkspaceEvent } from '../../shared/workspace-contracts'
 import { WORKSPACE_CHANNELS as C } from '../../shared/workspace-contracts'
 import { CredentialVault } from '../github/credentials'
 import { GitHubRepository } from '../github/repository'
 import { isNetworkProject } from '../local/network'
 import { LocalCompiler, detectTexEnvironment } from '../tex/compiler'
 import { ProjectService } from '../local/project'
+import { code } from '../local/paths'
+import { IMAGE_VIEW_LIMIT, imageMime } from '../../shared/image-types'
 import { WorkspaceVersions } from './versions'
+import { applyProjectRestore, listPaths, planProjectRestore, preflightRestore, projectRestorePoint } from './project-restore'
 import { isTrustedSettingsSender } from '../url-policy'
 import { SAMPLE_TEX } from './sample'
 import { WorkspaceRepositoryTransfer } from './repository-transfer'
@@ -171,6 +174,8 @@ export class WorkspaceController {
     this.handle(C.revisions, () => this.versions?.list() ?? [])
     this.handle(C.revisionDetail, id => this.requireVersions().detail(requireText(id, '版本编号', 16384)))
     this.handle(C.restoreRevision, (id, revision) => this.exclusive(() => this.restoreRevision(id, revision)))
+    this.handle(C.restoreProject, id => this.exclusive(() => this.restoreProject(id)))
+    this.handle(C.readImage, path => this.readImage(path))
     this.handle(C.transfer, (...args) => {
       if (args.length) throw new Error('项目传输状态不接受参数。')
       return this.transfer.status()
@@ -461,6 +466,45 @@ export class WorkspaceController {
       { kind: 'restore', summary: `回退至 ${detail.entry.id}` })
     this.send({ kind: 'files-changed', paths: [saved.path] })
     return saved
+  }
+
+  private async readImage(value: unknown): Promise<unknown> {
+    const path = requireText(value, '文件路径')
+    const mime = imageMime(path)
+    if (!mime) throw new Error('不支持预览这种图片格式。')
+    return { path, mime, bytes: await this.requireProject().readBinary(path, IMAGE_VIEW_LIMIT) }
+  }
+
+  /** Every recorded file back to the chosen version, one compare-and-swap write each, after one native confirmation. */
+  private async restoreProject(id: unknown): Promise<unknown> {
+    this.requireSaved()
+    // Taken before planning: an edit made while the history is read must also send the user back.
+    const epoch = this.editEpoch
+    const versions = this.requireVersions(), project = this.requireProject()
+    const point = projectRestorePoint(await versions.list(), requireText(id, '版本编号', 16384))
+    const read = (path: string): Promise<DocumentSnapshot | null> =>
+      project.read(path).catch((error: unknown) => { if (code(error) === 'ENOENT') return null; throw error })
+    const plan = await planProjectRestore(point, { detail: entry => versions.detail(entry), read })
+    // A missing project folder or a lost network share reads as "every file missing": refuse instead of reporting that.
+    if (plan.missing.length && plan.missing.length === point.targets.length) throw new Error('无法读取项目里的任何已记录文件，未恢复。请确认项目文件夹可以访问后重试。')
+    if (!plan.changes.length) return { restored: [], unchanged: plan.unchanged, missing: plan.missing, untracked: point.untracked }
+    const lines = [`将恢复 ${plan.changes.length} 个文件：${listPaths(plan.changes.map(change => change.path))}`]
+    if (plan.unchanged) lines.push(`${plan.unchanged} 个文件与该版本相同，不变。`)
+    if (point.untracked.length) lines.push(`${point.untracked.length} 个文件在历史列表里没有该版本或更早的记录，保持不动：${listPaths(point.untracked)}`)
+    if (plan.missing.length) lines.push(`${plan.missing.length} 个文件当前已不存在，不会重建：${listPaths(plan.missing)}`)
+    lines.push('每个恢复的文件都会新增一条回退记录，旧历史不删除；写入时文件若已变化会停止，不覆盖。')
+    const result = await dialog.showMessageBox(this.window, {
+      type: 'warning', message: translate(`将整个项目恢复至 ${point.entry.date} 的版本？`),
+      detail: lines.map(line => translate(line)).join('\n'),
+      buttons: [translate('取消'), translate('确认恢复项目')], defaultId: 0, cancelId: 0
+    })
+    if (result.response !== 1 || this.window.isDestroyed()) throw new Error('已取消恢复项目，文件未修改。')
+    this.requireSaved()
+    if (epoch !== this.editEpoch) throw new Error('确认期间草稿状态已变化，请重新确认回退。')
+    await preflightRestore(plan, { read })
+    return applyProjectRestore(plan,
+      change => project.save(change.path, change.content, change.revision, { kind: 'restore', summary: `项目恢复至 ${point.entry.date}` }),
+      paths => this.send({ kind: 'files-changed', paths }))
   }
 
   private async compile(value: unknown): Promise<unknown> {

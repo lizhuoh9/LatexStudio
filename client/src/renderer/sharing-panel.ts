@@ -15,7 +15,7 @@ const TEMPLATE = `
   <div class="dialog-heading"><div><h2 id="share-title">分享项目</h2><strong id="share-project-name"></strong></div><button id="share-close" class="icon-button" aria-label="关闭分享">×</button></div>
   <p id="share-status" role="status" aria-live="polite"></p>
   <div id="share-ready" hidden><label for="share-link">项目链接</label><div class="sharing-link-row"><input id="share-link" readonly spellcheck="false"><button id="share-copy" disabled>复制链接</button></div>
-  <p id="share-copy-status" role="status"></p><p class="sharing-note">链接不授予私有仓库权限。</p>
+  <p id="share-copy-status" role="status"></p>
   <details><summary>邀请合作者</summary><label for="share-login">合作者 GitHub 用户名</label><div class="sharing-link-row"><input id="share-login" autocomplete="off" maxlength="39"><button id="share-invite">发送合作邀请</button></div></details></div>
   <div class="button-row"><button id="share-sign-in">GitHub登录</button><button id="share-setup" class="secondary">关联仓库</button><button id="share-retry" class="secondary">重试</button></div>
   <textarea id="share-error" class="sharing-error" aria-label="完整错误详情" readonly rows="5" hidden></textarea>

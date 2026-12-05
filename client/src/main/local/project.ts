@@ -59,6 +59,11 @@ export class ProjectService {
     const bytes = await this.project.readBytes(path, LIMITS.text)
     return { path, content: decodeText(bytes), revision: digest(bytes) }
   }
+  /** Raw bytes for viewers (images); never decoded as text and never written. */
+  async readBinary(path: string, limit: number): Promise<Buffer> {
+    this.assertActive()
+    return this.project.readBytes(path, limit)
+  }
   save(path: string, content: string, revision: string, options: SaveOptions = {}): Promise<DocumentSnapshot> {
     return this.serial(async () => withProjectWriteLock(this.project, async () => {
       this.assertActive()

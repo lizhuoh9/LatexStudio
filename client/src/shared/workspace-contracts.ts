@@ -89,10 +89,23 @@ export interface RevisionEntry {
   afterRevision: string
 }
 
+/** Bytes of one project image for the read-only viewer. */
+export interface ImageFile { path: string; mime: string; bytes: Uint8Array }
+
 export interface RevisionDetail {
   entry: RevisionEntry
   before: string | null
   after: string
+}
+
+/** Result of restoring every recorded file to the chosen version; nothing is deleted or recreated. */
+export interface ProjectRestoreResult {
+  restored: string[]
+  unchanged: number
+  /** Recorded at that version but missing now: not recreated. */
+  missing: string[]
+  /** Only newer records exist: kept as they are. */
+  untracked: string[]
 }
 
 export interface SyncResult {
@@ -124,6 +137,7 @@ export interface WorkspaceApi {
   cloneProject(settings: GitHubSettings): Promise<ProjectInfo | null>
   files(): Promise<ProjectFile[]>
   readFile(path: string): Promise<DocumentSnapshot>
+  readImage(path: string): Promise<ImageFile>
   saveFile(path: string, content: string, revision: string): Promise<DocumentSnapshot>
   createFile(path: string, content: string): Promise<DocumentSnapshot>
   environment(): Promise<TexEnvironment>
@@ -139,6 +153,7 @@ export interface WorkspaceApi {
   revisions(): Promise<RevisionEntry[]>
   revisionDetail(id: string): Promise<RevisionDetail>
   restoreRevision(id: string, revision: string): Promise<DocumentSnapshot>
+  restoreProject(id: string): Promise<ProjectRestoreResult>
   repositoryTransfer(): Promise<RepositoryTransferState>
   cancelRepositoryTransfer(): Promise<RepositoryTransferState>
   setDirty(dirty: boolean): void
@@ -148,12 +163,13 @@ export interface WorkspaceApi {
 
 export const WORKSPACE_CHANNELS = {
   project: 'workspace:project', open: 'workspace:open', create: 'workspace:create',
-  clone: 'workspace:clone', files: 'workspace:files', read: 'workspace:read',
+  clone: 'workspace:clone', files: 'workspace:files', read: 'workspace:read', readImage: 'workspace:read-image',
   save: 'workspace:save', createFile: 'workspace:create-file', environment: 'workspace:environment',
   compile: 'workspace:compile', cancelCompile: 'workspace:cancel-compile', savePdf: 'workspace:save-pdf', repository: 'workspace:repository',
   connect: 'workspace:connect', disconnect: 'workspace:disconnect', snapshot: 'workspace:snapshot',
   sync: 'workspace:sync', history: 'workspace:history', dirty: 'workspace:dirty',
   revisions: 'workspace:revisions', revisionDetail: 'workspace:revision-detail', restoreRevision: 'workspace:restore-revision',
+  restoreProject: 'workspace:restore-project',
   transfer: 'workspace:repository-transfer', cancelTransfer: 'workspace:cancel-repository-transfer',
   closeAck: 'workspace:close-ack', event: 'workspace:event'
 } as const

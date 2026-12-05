@@ -1,10 +1,67 @@
 # LatexStudio {{VERSION}}
 
-## 下载安装
-
-| Windows | macOS · Apple 芯片（M 系列） |
+| Windows | macOS · Apple silicon / Apple 실리콘 / Apple 芯片 |
 | :---: | :---: |
-| [**Windows 64 位安装版**](https://github.com/lizhuoh9/LatexStudio/releases/download/v{{VERSION}}/LatexStudio-{{VERSION}}-win-x64-setup.exe) | [**Apple 芯片 Mac 版（DMG）**](https://github.com/lizhuoh9/LatexStudio/releases/download/v{{VERSION}}/LatexStudio-{{VERSION}}-mac-arm64-test.dmg) |
+| [**Windows 64-bit installer · 64비트 설치 파일 · 64 位安装版**](https://github.com/lizhuoh9/LatexStudio/releases/download/v{{VERSION}}/LatexStudio-{{VERSION}}-win-x64-setup.exe) | [**Mac DMG (Apple silicon · Apple 실리콘 · Apple 芯片)**](https://github.com/lizhuoh9/LatexStudio/releases/download/v{{VERSION}}/LatexStudio-{{VERSION}}-mac-arm64-test.dmg) |
+
+Expand your language below for install steps and what's new. / 아래에서 언어를 펼쳐 설치 방법과 새 기능을 확인하세요. / 展开下方对应语言，查看安装步骤和更新内容。
+
+<details>
+<summary><b>English</b>: install steps and what's new</summary>
+
+Unsigned development build. The Mac version is not notarized by Apple and is built for Apple silicon only; Intel Macs are not supported. **Since 0.4.16 the Mac version compiles locally** (pdfLaTeX, XeLaTeX, BibTeX; TeX ships with the installer, nothing else to install). Local compiling has been tested on only one Mac (macOS 27). Each Mac runs a self-test before its first compile; if the self-test fails, you can edit but not compile.
+
+**Installing on a Mac and opening it the first time**: in Apple menu → About This Mac, check that the chip is an Apple M-series chip. Open the downloaded DMG and drag LatexStudio into Applications. Because the app is not notarized, macOS blocks the first launch: click "Done", open System Settings → Privacy & Security, find the LatexStudio message near the bottom of the page and click "Open Anyway". After that it opens normally.
+
+**Windows**: run the installer. Windows SmartScreen may warn that the app is unrecognized because it is unsigned; click "More info", then "Run anyway".
+
+**Updating**: save your drafts and close the old version normally before installing. Do not delete the app data or your paper folders.
+
+**Interface language**: the app has Simplified Chinese, English and Korean interfaces. Switching the language never translates or changes your paper, source files, file names or compile logs.
+
+### What's new in {{VERSION}}
+
+- **Restore the whole project from History.** Choose a record in History and click "Restore project to this version…": every file goes back to its newest record at or before that one. Files that only have later records, files that no longer exist, and images or other binary files are left alone. A confirmation lists every file before anything is written, and each restored file gets a new history record, so you can go back again.
+- **"Current" tag in History.** When a file's newest record is exactly what the file contains now, the record shows a small "Current" tag, and "Restore this file version…" is greyed out for it. If a restore is canceled, changes nothing or fails, the reason now stays under the buttons instead of disappearing after a few seconds.
+- **Compare before and after while editing.** Changed lines get a thin mark next to the line numbers: blue for changed, green for added, a red triangle where lines were deleted. Click a mark to see the old and new text, with the changed words highlighted. "Flip" switches between the old and new text in place without changing the file (holding Alt does the same), and "Restore old text" puts that one change back (Undo works). "Compare with" defaults to "Last save"; you can also pick "When opened" or one of the file's last 10 history records.
+- **Open a single image.** Clicking a png, jpg, gif, webp, svg, bmp, avif or ico file in the file tree shows it above the source, with "Fit to window" and "Actual size"; × or Esc closes it. If the image changes on disk it is read again. eps, pdf and tiff are not supported yet; the size limit is 50 MiB.
+- **Less explanatory text.** Long explanations on the account, cloud project, join and share screens have been removed; the buttons and necessary messages stay.
+
+Earlier changes are listed only in the Chinese section.
+
+**Other files in Assets** are update metadata, checksums, portable test builds and the matching source code; most people do not need them. SHA256SUMS only checks file integrity; it is not a trusted code signature.
+
+</details>
+
+<details>
+<summary><b>한국어</b>: 설치 방법과 새 기능</summary>
+
+서명되지 않은 개발 버전입니다. Mac 버전은 Apple 공증을 받지 않았고 Apple 실리콘 전용이며, Intel 칩 Mac은 지원하지 않습니다. **0.4.16부터 Mac 버전에서도 로컬 컴파일이 됩니다** (pdfLaTeX, XeLaTeX, BibTeX. TeX가 설치 파일에 포함되어 있어 따로 설치할 필요가 없습니다). 로컬 컴파일은 Mac 한 대(macOS 27)에서만 테스트했습니다. 각 Mac은 처음 컴파일하기 전에 자체 점검을 하며, 점검에 실패하면 편집만 되고 컴파일은 되지 않습니다.
+
+**Mac 설치와 처음 열기**: Apple 메뉴 → 이 Mac에 관하여에서 칩이 Apple M 시리즈인지 확인하세요. 내려받은 DMG를 열고 LatexStudio를 응용 프로그램 폴더로 끌어다 놓습니다. Apple 공증을 받지 않았기 때문에 처음 실행할 때 macOS가 막습니다. "완료"를 누른 뒤 시스템 설정 → 개인정보 보호 및 보안을 열고, 페이지 아래쪽의 LatexStudio 안내에서 "그래도 열기"를 누르세요. 그다음부터는 평소처럼 열립니다.
+
+**Windows**: 설치 파일을 실행하세요. 서명되지 않은 앱이라 Windows SmartScreen이 경고할 수 있습니다. "추가 정보"를 누른 뒤 "실행"을 누르세요.
+
+**업데이트**: 설치하기 전에 초안을 저장하고 이전 버전을 정상적으로 종료하세요. 앱 데이터나 논문 폴더는 지우지 마세요.
+
+**화면 언어**: 앱 화면은 중국어(간체), 영어, 한국어를 지원합니다. 언어를 바꿔도 논문, 소스 파일, 파일 이름, 컴파일 로그는 번역되거나 바뀌지 않습니다.
+
+### {{VERSION}}의 새 기능
+
+- **이력에서 프로젝트 전체를 복원할 수 있습니다.** 이력에서 기록을 하나 고르고 "프로젝트를 이 버전으로 복원…"을 누르면, 모든 파일이 그 기록 시점 또는 그 이전의 가장 최근 기록으로 돌아갑니다. 그 뒤에만 기록이 있는 파일, 이미 없는 파일, 이미지 같은 바이너리 파일은 그대로 둡니다. 쓰기 전에 바뀔 파일 목록을 보여 주고 확인을 받으며, 복원한 파일마다 새 이력 기록이 남으므로 다시 되돌릴 수 있습니다.
+- **이력의 "현재" 표시.** 어떤 파일의 가장 최근 기록이 지금 파일 내용과 똑같으면 그 기록에 작은 "현재" 표시가 붙고, "이 파일 버전 복원…" 버튼은 회색으로 바뀝니다. 복원을 취소했거나, 바뀐 것이 없거나, 실패했을 때는 그 이유가 몇 초 뒤 사라지지 않고 버튼 아래에 남습니다.
+- **편집하면서 수정 전후를 비교할 수 있습니다.** 바뀐 줄의 줄 번호 옆에 얇은 표시가 생깁니다. 파란색은 수정, 초록색은 추가, 빨간 삼각형은 줄이 삭제된 자리입니다. 표시를 누르면 이전 글과 새 글이 바뀐 단어가 강조된 채로 보입니다. "번갈아 보기"는 파일을 바꾸지 않고 제자리에서 이전 글과 새 글을 번갈아 보여 주고(Alt를 누르고 있어도 됩니다), "이전 글로 되돌리기"는 그 한 곳만 되돌립니다(실행 취소 가능). "비교 대상"은 기본이 "마지막 저장"이고, "파일을 열었을 때"나 그 파일의 최근 이력 기록 10개 중 하나를 고를 수 있습니다.
+- **이미지를 따로 볼 수 있습니다.** 파일 트리에서 png, jpg, gif, webp, svg, bmp, avif, ico 파일을 누르면 소스 위에 표시되며 "창에 맞추기"와 "실제 크기"를 고를 수 있고, × 또는 Esc로 닫습니다. 디스크에서 이미지가 바뀌면 다시 읽습니다. eps, pdf, tiff는 아직 지원하지 않으며 크기 한도는 50 MiB입니다.
+- **설명 문구를 줄였습니다.** 계정, 클라우드 프로젝트, 참여, 공유 화면의 긴 설명을 지우고 버튼과 꼭 필요한 안내만 남겼습니다.
+
+이전 변경 사항은 중국어 안내에만 있습니다.
+
+**Assets의 다른 파일**은 업데이트 정보, 체크섬, 휴대용 테스트 빌드, 해당 소스 코드입니다. 대부분은 받을 필요가 없습니다. SHA256SUMS는 파일 무결성 확인용일 뿐, 신뢰할 수 있는 코드 서명이 아닙니다.
+
+</details>
+
+<details>
+<summary><b>中文</b>：安装步骤与更新内容</summary>
 
 未签名开发版。Mac 版未完成 Apple 公证；只提供 Apple 芯片版，不支持 Intel 芯片的 Mac。**Mac 版自 0.4.16 起可以本地编译**（pdfLaTeX、XeLaTeX、BibTeX，TeX 随安装包提供，不用另装）。这项功能只在一台 Mac（macOS 27）上实测过：每台 Mac 第一次编译前会自检，自检不通过时只能编辑、不能编译。
 
@@ -12,6 +69,12 @@
 
 <details>
 <summary>版本说明与开发者资料</summary>
+
+- **历史里可以“将项目恢复至此版本”**：在历史里选一条记录，点“将项目恢复至此版本…”，每个文件都回到这条记录当时或更早的最新一条记录；之后才有记录的文件、已经不存在的文件和图片等二进制文件不动。写入前会列出所有文件请你确认；每恢复一个文件都会新增一条历史记录，可以再恢复回来。
+- **历史里标出“当前”**：某个文件最新的那条记录与现在的文件完全相同时，记录旁显示小标签“当前”，选中它时“恢复此文件版本…”变灰。恢复被取消、没有变化或失败时，原因留在按钮下方，不再几秒后消失。
+- **编辑时对比修改前后**：改过的行在行号旁出现细条标记，蓝色是改过、绿色是新增、红色三角是删除的位置。点标记弹出对比框，显示“旧 / 新”两行并标出改动的词（中文按字）；“来回对比”在原位置切换显示旧文字，不改文件（按住 Alt 也可以）；“换回旧版”只把这一处改回去，可以撤销。“对比”默认是“上次保存”，也可以选“打开文件时”或这个文件最近 10 条历史记录。
+- **单独查看图片**：在文件树里点 png、jpg、gif、webp、svg、bmp、avif、ico 图片，会显示在源码区上方，可选“适合窗口 / 实际大小”，点 × 或按 Esc 关闭；图片在磁盘上变了会重新读取。eps、pdf、tiff 暂不支持，单张上限 50 MiB。
+- **去掉界面上的大段说明文字**：账号、云项目创建与加入、共享等页面上的长说明删掉了，只留按钮和必要的提示。
 
 - **评论分成三个子页面：未解决 / 已修改 / 已归档**：评论栏上方的三个页签各自显示条数，方向键可切换。点“标记为已修改”后评论移到“已修改”；大家确认改好后，点“确认无误，归档”移到“已归档”，免得一直以为还没修好。已归档的评论可以“移回已修改”或“重新打开”，也可以继续回复；只有已修改的评论能归档。已归档的评论不在 PDF 上高亮，也不计入工具栏上的未解决数字。两人同时操作时“没修好”优先：一方重新打开、另一方还没同步就归档了，同步后这条评论仍是未解决。**合作者需要都升级到 0.4.18**：旧版不认识归档记录，会提示“有评论记录无法读取”，并把已归档的评论显示成已修改（不影响旧版继续写评论）。
 - **评论卡片默认折叠**：只显示一行引文、作者和时间、回复条数和正文前两行，点右上角的箭头展开回复和操作按钮。点引文、点 PDF 上的高亮或刚发表的评论会自动展开并切到它所在的页签。展开状态不保存。
@@ -72,5 +135,7 @@
 - 当前未签名版本只提示手动下载安装，不在编辑时强制更新或绕过系统校验。
 - Assets 中的其他文件用于更新元数据、校验、便携测试或对应源码；普通使用者无需下载它们。SHA256SUMS 仅用于完整性核对，不等于受信代码签名。
 - 对应源码及第三方许可随版本保留，源代码和原生依赖的再分发义务不因简化下载入口而取消。
+
+</details>
 
 </details>

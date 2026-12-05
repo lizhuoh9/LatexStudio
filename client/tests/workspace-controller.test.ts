@@ -17,8 +17,8 @@ const st = vi.hoisted(() => ({
   load: vi.fn(), save: vi.fn(), compile: vi.fn(), cancel: vi.fn(), dispose: vi.fn(),
   environment: vi.fn(), enabled: vi.fn(), rendererDirty: false, autoAck: true,
   versions: vi.fn(), versionDetail: vi.fn(), prepare: vi.fn(), beforeInitialize: vi.fn(), network: vi.fn(),
-  remember: vi.fn(), binding: vi.fn(), saveAs: vi.fn(), fingerprint: vi.fn(),
-  failRoot: '', failWatch: '', background: [] as boolean[], watchers: [] as Array<{ root: string; listener: (paths: string[]) => void }>
+  remember: vi.fn(), binding: vi.fn(), saveAs: vi.fn(), fingerprint: vi.fn(), readBinary: vi.fn(),
+  failRoot: '', failWatch: '', readRevision: 'old', background: [] as boolean[], watchers: [] as Array<{ root: string; listener: (paths: string[]) => void }>
 }))
 
 vi.mock('electron', () => ({
@@ -42,7 +42,8 @@ vi.mock('../src/main/local/project', () => ({
     }
     async list() { return [] }
     async fingerprint() { return st.fingerprint(this.root) }
-    async read(path: string) { return { path, content: 'text', revision: 'old' } }
+    async read(path: string) { return { path, content: 'text', revision: st.readRevision } }
+    async readBinary(path: string, limit: number) { return st.readBinary(path, limit) }
     save(path: string, content: string, revision: string, options?: unknown) {
       return options ? st.save(path, content, revision, options) : st.save(path, content, revision)
     }
@@ -133,7 +134,7 @@ async function controller(account?: GitHubAccountService): Promise<WorkspaceCont
 beforeEach(() => {
   vi.clearAllMocks()
   st.handles.clear(); st.events.clear(); st.watchers.length = 0; st.background.length = 0
-  st.frame.url = 'file:///app/workspace.html'; st.failRoot = ''; st.failWatch = ''
+  st.frame.url = 'file:///app/workspace.html'; st.failRoot = ''; st.failWatch = ''; st.readRevision = 'old'
   st.select.mockReset().mockResolvedValue({ canceled: true, filePaths: [] })
   st.prompt.mockReset().mockResolvedValue({ response: 0 })
   st.load.mockResolvedValue(undefined)
@@ -390,6 +391,79 @@ describe('trusted local workspace integration', () => {
     st.prompt.mockResolvedValueOnce({ response: 1 })
     st.save.mockRejectedValueOnce(new Error('保存冲突'))
     await expect(invoke(C.restoreRevision, 'version', 'old')).rejects.toThrow('保存冲突')
+  })
+
+  it('reads only drawable image files for the viewer, within the size limit', async () => {
+    await controller(); select('old'); await invoke(C.open)
+    st.readBinary.mockResolvedValueOnce(Buffer.from([137, 80, 78, 71]))
+    expect(await invoke(C.readImage, 'figures/plot.png')).toEqual({ path: 'figures/plot.png', mime: 'image/png', bytes: Buffer.from([137, 80, 78, 71]) })
+    expect(st.readBinary).toHaveBeenCalledWith('figures/plot.png', 50 * 1024 * 1024)
+    await expect(invoke(C.readImage, 'figures/plot.eps')).rejects.toThrow('不支持预览')
+    await expect(invoke(C.readImage, 'main.tex')).rejects.toThrow('不支持预览')
+    await expect(invoke(C.readImage, '')).rejects.toThrow('格式不正确')
+    expect(st.readBinary).toHaveBeenCalledTimes(1)
+  })
+
+  describe('restore project to a version', () => {
+    const DATE = '2026-12-01T00:00:00.000Z'
+    const entry = (id: string, path: string) => ({ id, path, author: 'A', date: DATE, kind: 'save', summary: '', beforeRevision: null, afterRevision: id })
+    async function arrange(): Promise<void> {
+      await controller(); select('old'); await invoke(C.open)
+      // Newest first: later.tex changed only after v2; same.tex already holds its recorded content ('text').
+      st.versions.mockResolvedValue([entry('new', 'later.tex'), entry('v2', 'main.tex'), entry('v1', 'ch1.tex'), entry('v0', 'same.tex')])
+      st.versionDetail.mockImplementation(async (id: string) => {
+        const found = (await st.versions()).find((value: { id: string }) => value.id === id)
+        return { entry: found, before: null, after: id === 'v0' ? 'text' : `content-${id}` }
+      })
+    }
+
+    it('writes every changed file back after one native confirmation and leaves newer-only files alone', async () => {
+      await arrange()
+      st.prompt.mockResolvedValueOnce({ response: 1 })
+      expect(await invoke(C.restoreProject, 'v2')).toEqual({ restored: ['main.tex', 'ch1.tex'], unchanged: 1, missing: [], untracked: ['later.tex'] })
+      const summary = { kind: 'restore', summary: `项目恢复至 ${DATE}` }
+      expect(st.save.mock.calls).toEqual([['main.tex', 'content-v2', 'old', summary], ['ch1.tex', 'content-v1', 'old', summary]])
+      expect(st.prompt).toHaveBeenCalledTimes(1)
+      const { message, detail, buttons } = st.prompt.mock.calls[0]![1]
+      expect(message).toBe(`将整个项目恢复至 ${DATE} 的版本？`)
+      expect(detail).toContain('将恢复 2 个文件：main.tex, ch1.tex')
+      expect(detail).toContain('1 个文件与该版本相同，不变。')
+      expect(detail).toContain('1 个文件在历史列表里没有该版本或更早的记录，保持不动：later.tex')
+      expect(buttons).toEqual(['取消', '确认恢复项目'])
+      expect(st.send).toHaveBeenCalledWith(C.event, { kind: 'files-changed', paths: ['main.tex', 'ch1.tex'] })
+    })
+
+    it('refuses dirty drafts and cancellations without writing, and skips the dialog when nothing differs', async () => {
+      await arrange()
+      dirty(true)
+      await expect(invoke(C.restoreProject, 'v2')).rejects.toThrow('先保存')
+      dirty(false)
+      await expect(invoke(C.restoreProject, 'v2')).rejects.toThrow('取消恢复项目')
+      st.prompt.mockImplementationOnce(async () => { dirty(true); dirty(false); return { response: 1 } })
+      await expect(invoke(C.restoreProject, 'v2')).rejects.toThrow('草稿状态已变化')
+      expect(st.save).not.toHaveBeenCalled()
+      st.prompt.mockClear()
+      expect(await invoke(C.restoreProject, 'v0')).toEqual({ restored: [], unchanged: 1, missing: [], untracked: ['ch1.tex', 'later.tex', 'main.tex'] })
+      expect(st.prompt).not.toHaveBeenCalled()
+      await expect(invoke(C.restoreProject, 'gone')).rejects.toThrow('不在历史中')
+    })
+
+    it('stops at the first failed write, reports what was restored and refreshes those files', async () => {
+      await arrange()
+      st.prompt.mockResolvedValueOnce({ response: 1 })
+      st.save.mockImplementationOnce(async (path: string, content: string) => ({ path, content, revision: 'new' }))
+        .mockRejectedValueOnce(new Error('保存冲突'))
+      await expect(invoke(C.restoreProject, 'v2')).rejects.toThrow('项目恢复在 ch1.tex 处停止，已恢复 1 个文件，之后的文件没有写入：保存冲突')
+      // The failed file is re-read too: its save may have reached the disk before failing.
+      expect(st.send).toHaveBeenCalledWith(C.event, { kind: 'files-changed', paths: ['main.tex', 'ch1.tex'] })
+    })
+
+    it('writes nothing when a file changes while the confirmation is open', async () => {
+      await arrange()
+      st.prompt.mockImplementationOnce(async () => { st.readRevision = 'edited elsewhere'; return { response: 1 } })
+      await expect(invoke(C.restoreProject, 'v2')).rejects.toThrow('确认期间 main.tex 已变化，未恢复任何文件')
+      expect(st.save).not.toHaveBeenCalled()
+    })
   })
 
   it('remembers multiple project folders and switches only by registered id', async () => {

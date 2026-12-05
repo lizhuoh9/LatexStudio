@@ -4,7 +4,6 @@ export const SHARING_TRANSLATIONS = [
   ['关闭分享', 'Close sharing', '공유 닫기'],
   ['项目链接', 'Project link', '프로젝트 링크'],
   ['复制链接', 'Copy link', '링크 복사'],
-  ['链接不授予私有仓库权限。', 'A link does not grant access to a private repository.', '링크만으로는 비공개 저장소 접근 권한이 부여되지 않습니다.'],
   ['邀请合作者', 'Invite collaborators', '공동 작업자 초대'],
   ['加入项目', 'Join project', '프로젝트 참여'],
   ['关闭加入项目', 'Close project joining', '프로젝트 참여 닫기'],

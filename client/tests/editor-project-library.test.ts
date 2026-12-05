@@ -293,7 +293,7 @@ it('shows local-only, linked and cloud-only papers together and says which can b
 it('reads the cloud list only for a signed-in visible home page, on explicit refresh or an account change, never on file notifications', async () => {
   const cloud = cloudProvider([{ owner: 'lab', name: 'thesis' }]); cloud.account = false
   const panel = makeWithCloud(cloud); await settle()
-  expect(cloud.list).not.toHaveBeenCalled(); expect(get('project-library-cloud').textContent).toContain('登录 GitHub 后')
+  expect(cloud.list).not.toHaveBeenCalled(); expect(get('project-library-cloud').textContent).toBe('')
   expect(names()).toEqual(['Paper a', 'Paper b'])
   cloud.account = true; cloud.shown = false; panel.accountChanged(); await settle(); expect(cloud.list).not.toHaveBeenCalled()
   cloud.shown = true; await panel.refresh(true); await settle(); expect(cloud.list).toHaveBeenCalledOnce(); expect(names()).toContain('lab/thesis')
@@ -318,7 +318,7 @@ it('keeps local projects usable when the cloud read fails, and ignores a result 
   const late = deferred<{ owner: string; name: string }[]>(); cloud.list.mockReturnValueOnce(late.promise)
   get('project-library-refresh').click(); await flush(); expect(get('project-library-cloud').textContent).toContain('正在读取云端论文')
   cloud.account = false; panel.accountChanged(); late.resolve([{ owner: 'lab', name: 'thesis' }]); await settle()
-  expect(names()).toEqual(['Paper a', 'Paper b']); expect(get('project-library-cloud').textContent).toContain('登录 GitHub 后')
+  expect(names()).toEqual(['Paper a', 'Paper b']); expect(get('project-library-cloud').textContent).toBe('')
 })
 it('filters cloud-only papers with the same search and locks their download while closing or after disposal', async () => {
   const cloud = cloudProvider([{ owner: 'lab', name: 'thesis' }, { owner: 'lab', name: 'notes' }])
@@ -370,7 +370,7 @@ it('gives the header and the rows the same column tracks and centres the status,
 it('explains the cloud states in all three languages and keeps the legacy panel free of cloud reads', async () => {
   make(); await settle(); expect(get('project-library-cloud').hidden).toBe(true)
   for (const locale of ['en', 'ko'] as const) for (const text of ['云端', '可同步', '未上传到云端', '需检查关联', '尚未下载', '下载到本地', '正在读取云端论文…',
-    '登录 GitHub 后，这里会同时显示你在云端的论文。', '本机 2 篇，其中 1 篇已关联云端、可同步；另有 1 篇只在云端，可下载到本地。',
+    '本机 2 篇，其中 1 篇已关联云端、可同步；另有 1 篇只在云端，可下载到本地。',
     '云端论文读取失败：', '本地项目不受影响，可点“刷新”重试。', '下载 lab/thesis 到本地', '此项目只在云端，尚未下载到这台电脑',
     '已关联云端', '当前账号不可同步', '可能已在本机', '读取云端论文'])
     expect(translate(text, locale), text).not.toMatch(/[㐀-鿿]/)

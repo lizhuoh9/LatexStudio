@@ -30,9 +30,6 @@
 #cloud-project-workspace #cp-connected[hidden] { display: none; }
 #cloud-project-workspace #cp-authorization { justify-self: start; font-size: 12px; background: transparent; color: var(--accent, #147a4b); border: 0; padding: 2px 0; min-height: 24px; }
 #cloud-project-workspace #cp-authorization:hover:not(:disabled) { text-decoration: underline; background: transparent; }
-#cloud-project-workspace .cp-boundaries { color: var(--muted, #75726a); font-size: 11px; }
-#cloud-project-workspace .cp-boundaries > summary { cursor: pointer; }
-#cloud-project-workspace .cp-boundaries[open] > p { margin-top: 7px; }
 #project-sync[hidden], #project-sync-status[hidden] { display: none; }
 #project-sync-status { min-width: 0; max-width: 240px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: var(--muted, #75726a); font-size: 11px; }
 #project-sync:focus-visible { outline: 2px solid var(--accent, #147a4b); outline-offset: 2px; }

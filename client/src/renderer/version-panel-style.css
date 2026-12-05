@@ -20,6 +20,8 @@
 #revision-panel .revision-time { font-weight: 600; font-variant-numeric: tabular-nums; }
 #revision-panel .revision-path { min-width: 0; overflow-wrap: anywhere; font-size: 12px; font-weight: 600; }
 #revision-panel .revision-kind, #revision-panel .revision-summary { font-size: 10px; color: #647084; }
+#revision-panel .revision-file-row .revision-kind { margin-left: auto; }
+#revision-panel .revision-current { margin-left: -2px; padding: 0 6px; border-radius: 999px; font-size: 10px; line-height: 16px; background: #dcfce7; color: #166534; }
 #revision-panel .revision-summary { display: none; }
 #revision-panel #revision-status { margin: 0; padding: 8px 12px; font-size: 11px; color: #647084; }
 #revision-panel .snapshot-tools { flex-shrink: 0; margin: 0; padding: 10px 12px; max-height: 35vh; overflow: auto; border-top: 1px solid #e3e8f2; background: #f4f6fa; }

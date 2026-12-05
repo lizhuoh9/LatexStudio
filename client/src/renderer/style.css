@@ -286,9 +286,7 @@ dialog input { display: block; width: 100%; margin: 7px 0 14px; }
 :root .collaboration-card { padding: 18px 20px; margin-bottom: 16px; background: var(--surface-paper); border: 1px solid var(--border); border-radius: var(--radius-panel); }
 :root .collaboration-card h3 { margin: 0; font-size: 14px; }
 .collaboration-account-heading { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; margin-bottom: 10px; }
-.collaboration-account-details { margin-top: 12px; }
-.collaboration-account-details summary, .collaboration-fallback summary { cursor: pointer; color: var(--text-secondary); font-size: 11px; }
-.collaboration-account-details .collaboration-note { margin: 8px 0 0; font-size: 11px; }
+.collaboration-fallback summary { cursor: pointer; color: var(--text-secondary); font-size: 11px; }
 :root .collaboration-state { color: var(--text); font-size: 13px; }
 :root .collaboration-detail, :root .collaboration-note { color: var(--text-secondary); }
 :root .collaboration-card .button-row { gap: 8px; margin-top: 14px; }
@@ -307,7 +305,6 @@ dialog input { display: block; width: 100%; margin: 7px 0 14px; }
 :root .collaboration-project-list li { padding: 12px 0; border-bottom-color: var(--border); }
 :root .collaboration-project-list small { color: var(--muted); }
 :root .repository-transfer { background: var(--surface-paper); border: 1px solid var(--border); border-radius: var(--radius-panel); padding: 18px 20px; }
-:root .repository-transfer-note { color: var(--text-secondary); }
 :root .repository-transfer-error { color: var(--danger); }
 :root .repository-transfer[data-cancel-pending="true"], :root .repository-transfer[data-phase="cancelling"] { background: var(--warning-surface); border-color: #fde68a; }
 @media (max-width: 1100px) {

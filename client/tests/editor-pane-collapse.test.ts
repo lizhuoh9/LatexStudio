@@ -62,7 +62,7 @@ describe('source and PDF panes can each be collapsed', () => {
   it('opens the source again when the user asks for a place in it', () => {
     expect(main).toContain("line => { this.layout.showSource(); this.editor.revealLine(line) }")
     expect(main).toContain("if (this.documents.buffer.path === file) { this.layout.showSource(); this.editor.revealLine(line, word) }")
-    expect(main).toContain("async () => { await this.documents.open(path); this.layout.showSource() }")
+    expect(main).toContain("else { this.images.hide(); await this.documents.open(path) }\n    this.layout.showSource()")
     expect(main).toContain("async () => { await this.documents.create(); this.layout.showSource() }")
   })
   it('never leaves an external-change warning or a newly opened paper behind a collapsed source', () => {

@@ -61,7 +61,7 @@ it('shows two commit authors, timestamps, per-file before/after and content revi
   expect(entries[0]).toMatchObject({ id: id(second, 'main.tex'), path: 'main.tex', author: 'Bob', kind: 'save',
     date: new Date(bob.timestamp * 1000).toISOString(), beforeRevision: digest(Buffer.from('first 中文\n')), afterRevision: digest(Buffer.from('second 中文\n')) })
   expect(entries[0]!.summary).toContain('Git 提交：revise paper')
-  expect(entries[0]!.summary).toContain('非实际编辑者归因')
+  expect(entries[0]!.summary).toBe('Git 提交：revise paper')
   expect(await versions.detail(id(second, 'main.tex'))).toMatchObject({ before: 'first 中文\n', after: 'second 中文\n' })
   expect(await versions.detail(id(first, 'main.tex'))).toMatchObject({ entry: { kind: 'create', beforeRevision: null, author: 'Alice' }, before: null, after: 'first 中文\n' })
   expect(await readFile(join(root, '.git', 'index'))).toEqual(index)

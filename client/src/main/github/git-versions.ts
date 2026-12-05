@@ -167,7 +167,7 @@ export class GitVersions {
     if (!Number.isFinite(timestamp) || Math.abs(timestamp) > 8.64e15) return null
     const entry: RevisionEntry = { id: entryId(commit.oid, path), path,
       author: publicText(commit.commit.author.name, 100) || '未知提交作者', date: new Date(timestamp).toISOString(),
-      kind: previous ? 'save' : 'create', summary: `Git 提交：${publicText(commit.commit.message, 400)}（提交作者，非实际编辑者归因）`,
+      kind: previous ? 'save' : 'create', summary: `Git 提交：${publicText(commit.commit.message, 400)}`,
       beforeRevision: before ? digest(before) : null, afterRevision: digest(after) }
     return { entry, before: before ? decodeText(before) : null, after: decodeText(after) }
   }

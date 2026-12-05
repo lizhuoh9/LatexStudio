@@ -27,6 +27,8 @@ import thirdPartyNotices from '../../THIRD_PARTY_NOTICES.md?raw'
 import type { ProjectFile, ProjectInfo, TexEngine, TexEnvironment, WorkspaceApi, WorkspaceEvent } from '../shared/workspace-contracts'
 import { forwardSync, inverseSync, type SyncTexData } from '../shared/synctex'
 import { Documents } from './documents'
+import { ImageViewer } from './image-viewer'
+import { CompareBaseline } from './compare-baseline'
 import { SourceEditor, type EditorDoubleClickLocation } from './editor-view'
 import { PdfPreview, type PdfDoubleClickLocation } from './pdf-view'
 import { PdfFind } from './pdf-find'
@@ -87,23 +89,29 @@ class Workbench {
   private editor: SourceEditor
   private pdf: PdfPreview
   private pdfFind: PdfFind
+  private images: ImageViewer
+  private compare: CompareBaseline
   private comments: CommentsController
 
   constructor(private api: WorkspaceApi) {
+    this.compare = new CompareBaseline(api, () => this.documents.buffer, {
+      baseline: text => this.editor.setCompareBaseline(text), refresh: () => this.editor.refreshCompare(), notify: message => this.notify(message)
+    })
     this.editor = new SourceEditor(element('source-editor'), (content) => {
       if (this.closing) return
       this.typing = true
       try { this.documents.edited(content) } finally { this.typing = false }
     },
       () => this.run('保存文件', async () => { await this.documents.save() }),
-      location => { void this.jumpToPdf(location) })
+      location => { void this.jumpToPdf(location) }, this.compare)
     this.outline = new FileOutline(element('file-outline'), line => { this.layout.showSource(); this.editor.revealLine(line) })
     this.layout = new WorkbenchLayout(() => this.showHome())
     this.splitter = new WorkspaceSplitter()
     this.pdf = new PdfPreview((message) => this.notify(message), location => { void this.jumpToSource(location) })
     this.pdfFind = new PdfFind(this.pdf, () => !this.closing, message => this.notify(message))
+    this.images = new ImageViewer(api, message => this.notify(message))
     this.documents = new Documents(api, {
-      show: (content, readOnly) => this.editor.show(content, readOnly),
+      show: (content, readOnly) => { this.images.hide(); this.editor.show(content, readOnly) },
       state: (buffer) => this.renderDocument(buffer), files: (files, active) => this.renderFiles(files, active),
       project: (project) => this.renderProject(project), notify: (message) => this.notify(message),
       confirm: (title, detail) => this.dialogs.confirm(title, detail), input: (title, value) => this.dialogs.input(title, value)
@@ -376,6 +384,7 @@ class Workbench {
 
   private async adopt(project: ProjectInfo): Promise<void> {
     this.pendingExternal.clear()
+    this.images.hide()
     this.synctex = null
     this.pdfReady = false
     await adoptCommittedProject(project, () => this.pdf.clear(), next => this.documents.adopt(next), message => this.notify(message))
@@ -406,6 +415,7 @@ class Workbench {
   }
 
   private renderDocument(buffer: EditorBuffer): void {
+    this.compare.sync()
     if (this.lastOutlineContent !== buffer.content) {
       this.lastOutlineContent = buffer.content
       // Typing re-reads the outline after a short wait; opening, reloading or replacing a file shows it at once.
@@ -426,7 +436,7 @@ class Workbench {
 
   private renderFiles(files: ProjectFile[], active: string): void {
     const projectId = this.documents.project?.id ?? ''
-    renderFiles(files, active, (path) => this.run('打开文件', async () => { await this.documents.open(path); this.layout.showSource() }), projectId)
+    renderFiles(files, active, (path) => this.run('打开文件', () => this.openFile(path)), projectId)
     const select = element<HTMLSelectElement>('main-file')
     const texFiles = files.filter((file) => file.kind === 'text' && /\.tex$/i.test(file.path))
     const key = `${projectId}\0${texFiles.map((file) => file.path).join('\0')}`
@@ -496,8 +506,17 @@ class Workbench {
     if (target) await this.openSourceAt(target.file, target.line, location.word)
   }
 
+  /** Images open in the read-only viewer over the source pane; every other file goes through Documents. */
+  private async openFile(path: string): Promise<void> {
+    const file = this.documents.project?.files.find(item => item.path === path)
+    if (file?.kind === 'binary' && ImageViewer.viewable(path)) await this.images.show(path)
+    else { this.images.hide(); await this.documents.open(path) }
+    this.layout.showSource()
+  }
+
   private async openSourceAt(file: string, line: number, word?: string): Promise<void> {
     if (this.closing || !this.documents.project) return
+    this.images.hide()
     if (file !== this.documents.buffer.path) {
       const exists = this.documents.project.files.some(item => item.path === file && item.kind === 'text')
       if (!exists) return
@@ -562,6 +581,7 @@ class Workbench {
     if (event.kind === 'sync-progress') { this.notify(event.message); return }
     for (const path of event.paths) this.pendingExternal.add(path)
     this.comments.filesChanged(event.paths)
+    this.images.filesChanged(event.paths)
     this.flushExternal()
   }
 

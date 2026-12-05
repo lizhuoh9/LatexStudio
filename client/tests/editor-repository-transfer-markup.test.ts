@@ -28,9 +28,8 @@ describe('transfer controls stay reachable during ordinary busy operations', () 
     expect(panel).not.toContain('RunAction'); expect(panel).not.toContain('this.run(')
   })
   it('states cancellation uncertainty rather than rollback, success or ordinary sync delivery', () => {
-    expect(transferMarkup()).toContain('不保证回滚'); expect(transferMarkup()).toContain('不会撤回已生效修改')
-    expect(transferMarkup()).toContain('实际登录、项目访问与传输状态分别显示')
-    expect(transferMarkup()).toContain('未配置发布方 GitHub App 时，不会启用普通云端操作')
+    // The always-visible caveat paragraph was removed at the user's request (2026-12-05); the state line still says it.
+    expect(transferMarkup()).not.toContain('repository-transfer-note')
     expect(model).toContain('这不代表成功、连接清理已确认或修改已撤回')
     expect(panel).toContain("setAttribute('data-cancel-pending', String(this.model.requesting))")
     expect(model).not.toContain("this.offer({ ...this.latest, phase: 'cancelling' })")

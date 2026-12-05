@@ -11,6 +11,7 @@ import { subscribeLocale, translate } from '../shared/i18n'
 import { editorPhrases } from './editor-phrases'
 import { EDITOR_FONT_FAMILY } from './editor-font'
 import { sourceSearch } from './editor-search-panel'
+import { compareExtension, refreshCompare, setCompareBaseline, type CompareHost } from './editor-compare'
 
 export interface EditorDoubleClickLocation {
   line: number
@@ -79,10 +80,11 @@ export class SourceEditor {
   private unsubscribeLocale: () => void
   private flashTimer: ReturnType<typeof setTimeout> | null = null
   private extensions: Extension[]
+  private baseline: string | null = null
 
   constructor(parent: HTMLElement, changed: (content: string) => void, save: () => void,
-    onDoubleClickLine?: (location: EditorDoubleClickLocation) => void) {
-    this.extensions = [
+    onDoubleClickLine?: (location: EditorDoubleClickLocation) => void, compare?: CompareHost) {
+    this.extensions = [...(compare ? [compareExtension(compare)] : []),
       lineNumbers(), history(), drawSelection(), highlightActiveLine(), foldGutter(), syncFlashField,
       bracketMatching(), closeBrackets(), StreamLanguage.define(stex),
       syntaxHighlighting(defaultHighlightStyle), latexIndentService(), highlightSelectionMatches(), sourceSearch(),
@@ -131,9 +133,20 @@ export class SourceEditor {
 
   show(content: string, readOnly = false): void {
     this.loading = true
+    // A new document starts without a comparison; the owner sets the right one for it right after.
+    this.baseline = null
     try { this.view.setState(this.state(content, readOnly)) }
     finally { this.loading = false }
   }
+
+  /** What the change markers compare with; unchanged text is ignored, so this is safe to call on every buffer update. */
+  setCompareBaseline(text: string | null): void {
+    if (text === this.baseline) return
+    this.baseline = text
+    this.view.dispatch({ effects: setCompareBaseline.of(text), annotations: Transaction.addToHistory.of(false) })
+  }
+
+  refreshCompare(): void { this.view.dispatch({ effects: refreshCompare.of(null), annotations: Transaction.addToHistory.of(false) }) }
 
   runCommand(command: 'undo' | 'redo' | 'bold' | 'italic' | 'search'): void {
     // The panel focuses its own field; focusing the text here would leave the user typing into the paper.

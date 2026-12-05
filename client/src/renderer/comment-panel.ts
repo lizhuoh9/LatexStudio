@@ -33,7 +33,7 @@ type CommentTab = 'open' | 'resolved' | 'archived'
 const TABS: readonly CommentTab[] = ['open', 'resolved', 'archived']
 const tabOf = (thread: CommentThread): CommentTab => thread.archived ? 'archived' : thread.resolved ? 'resolved' : 'open'
 const EMPTY_TAB: Record<CommentTab, string> = { open: '没有未解决的评论。', resolved: '还没有标记为已修改的评论。',
-  archived: '还没有归档的评论。修改确认没有问题后，可在“已修改”里归档。' }
+  archived: '还没有归档的评论。' }
 /** The buttons that change a card's state; when one turns into another, focus stays in this slot. */
 const STATE_ACTIONS = ['.comment-resolve', '.comment-reopen', '.comment-archive', '.comment-unarchive']
 /** Cards drawn at once; a huge (possibly hostile) comment log must not build tens of thousands of DOM nodes. */
@@ -157,7 +157,7 @@ export class CommentPanel {
     const message = !state.available ? '打开论文项目后可使用评论。'
       : state.unreadable ? `${state.unreadable} 条评论记录无法读取（可能来自更新的版本或已损坏），原文件已保留，未做修改。`
         : shown > MAX_CARDS ? '评论较多，列表只显示前 500 条。'
-          : !state.items.length && !state.draft ? '在 PDF 中选中文字，再点“添加评论”即可添加。评论保存在项目文件夹里，同步后合作者可见。'
+          : !state.items.length && !state.draft ? '在 PDF 中选中文字，再点“添加评论”。'
             : state.items.length && !shown ? EMPTY_TAB[this.tab] : ''
     uiText(status, message)
     status.hidden = !message
@@ -171,9 +171,7 @@ export class CommentPanel {
     if (!state.draft) return
     element('comment-compose-quote').textContent = `“${state.draft.quote}”`
     const identity = state.identity
-    uiText(element('comment-compose-identity'), identity.source === 'session' ? `将以 @${identity.login} 署名`
-      : identity.source === 'device' ? `当前未登录，将以本机最近验证的账号 @${identity.login} 署名`
-        : '当前未登录，将署名为“未登录用户”；登录 GitHub 后发表的评论使用账号署名。')
+    uiText(element('comment-compose-identity'), identity.source === 'anonymous' ? '将署名为“未登录用户”' : `将以 @${identity.login} 署名`)
   }
 
   private card(item: CommentPanelItem, active: boolean): HTMLLIElement {
