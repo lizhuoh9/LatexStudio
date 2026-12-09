@@ -36,6 +36,13 @@ describe('view-only source/PDF splitter', () => {
     expect(handle.values.get('aria-valuenow')).toBe('69')
     handle.fire('pointerup'); expect(handle.capture).toBeNull()
   })
+  it('counts the margins between floating panels, so the divider stays under the pointer', () => {
+    vi.stubGlobal('getComputedStyle', (node: Node) => node === preview ? { marginLeft: '5px', marginRight: '10px' } : { marginLeft: '5px', marginRight: '5px' })
+    nodes.get('editor-panel')!.left = 285; nodes.get('editor-panel')!.right = 795; preview.left = 805; preview.right = 1310
+    handle.fire('pointerdown', { button: 0, pointerId: 3 }); handle.fire('pointermove', { pointerId: 3, clientX: 800 })
+    expect(host.values.get('--source-track')).toBe(`${520 / 1040}fr`)
+    handle.fire('keydown', { key: 'ArrowRight' }); expect(host.values.get('--source-track')).toBe(`${544 / 1040}fr`)
+  })
   it('ignores unrelated pointers, right click and movement without capture', () => {
     handle.fire('pointerdown', { button: 2, pointerId: 3 }); handle.fire('pointermove', { pointerId: 3, clientX: 900 })
     expect(host.values.size).toBe(0)

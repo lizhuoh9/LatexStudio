@@ -364,7 +364,7 @@ it('gives the header and the rows the same column tracks and centres the status,
   expect(rule('#project-library .pl-note')).toContain('text-align: center;'); expect(rule('#project-library .pl-modified')).toContain('text-align: center;')
   // Both row actions are the same worded button shape; only their colours differ.
   const action = rule('#project-library .pl-forget, #project-library .pl-download')
-  for (const part of ['align-self: center;', 'justify-self: center;', 'min-height: 30px;', 'padding: 5px 14px;', 'border-radius: 8px;', 'font-size: 12px;']) expect(action).toContain(part)
+  for (const part of ['align-self: center;', 'justify-self: center;', 'min-height: 30px;', 'padding: 5px 14px;', 'border-radius: 8px;', 'font-size: 13px;']) expect(action).toContain(part)
   expect(css).not.toContain('\n#project-library .pl-forget {') // no separate icon-sized rule for the remove button
 })
 it('explains the cloud states in all three languages and keeps the legacy panel free of cloud reads', async () => {

@@ -16,7 +16,7 @@ import { WorkbenchLayout } from '../src/renderer/workbench-layout'
 let layout: WorkbenchLayout, home: Mock<() => void>, body: { dataset: Record<string, string> }
 const get = (id: string): Node => nodes.get(id)!
 beforeEach(() => {
-  nodes.clear(); for (const id of ['home-open', 'dashboard-all', 'layout-files', 'layout-source', 'layout-preview', 'pane-collapse-source', 'pane-collapse-preview', 'editor-panel', 'log-toggle', 'log-open', 'log-close', 'log-panel', 'layout-menu', 'project-home', 'editor-workspace', 'files', 'preview']) nodes.set(id, new Node())
+  nodes.clear(); for (const id of ['home-open', 'dashboard-all', 'layout-files', 'files-collapse', 'layout-source', 'layout-preview', 'pane-collapse-source', 'pane-collapse-preview', 'editor-panel', 'log-toggle', 'log-open', 'log-close', 'log-panel', 'layout-menu', 'project-home', 'editor-workspace', 'files', 'preview']) nodes.set(id, new Node())
   body = { dataset: {} }; home = vi.fn<() => void>()
   vi.stubGlobal('document', { body, querySelector: (selector: string) => nodes.get(selector === '.files-panel' ? 'files' : 'preview') })
   layout = new WorkbenchLayout(home)
@@ -35,6 +35,15 @@ describe('Overleaf view navigation does not own or reset project buffers', () =>
     expect(get('layout-files').attributes.get('aria-pressed')).toBe('false')
     get('layout-files').click(); expect(get('files').hidden).toBe(false)
     get('layout-preview').click(); expect(get('preview').hidden).toBe(true)
+  })
+  it('collapses the file column from its divider and keeps the menu in step, leaving source and PDF alone', () => {
+    get('files-collapse').click()
+    expect(get('files').hidden).toBe(true); expect(get('editor-panel').hidden).toBe(false); expect(get('preview').hidden).toBe(false)
+    expect(get('files-collapse').attributes.get('aria-expanded')).toBe('false'); expect(get('layout-files').attributes.get('aria-pressed')).toBe('false')
+    expect(get('files-collapse').hidden).toBe(false)
+    get('layout-files').click(); expect(get('files').hidden).toBe(false)
+    expect(get('files-collapse').attributes.get('aria-expanded')).toBe('true'); expect(get('layout-files').attributes.get('aria-pressed')).toBe('true')
+    layout.setClosing(true); get('files-collapse').click(); expect(get('files').hidden).toBe(false)
   })
   it('starts with source and PDF both shown and both collapse controls offered', () => {
     expect(get('editor-panel').hidden).toBe(false); expect(get('preview').hidden).toBe(false)

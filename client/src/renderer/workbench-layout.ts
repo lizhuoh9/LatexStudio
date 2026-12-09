@@ -11,7 +11,8 @@ export class WorkbenchLayout {
   constructor(home: () => void) {
     this.listen('home-open', home)
     this.listen('dashboard-all', home)
-    this.listen('layout-files', () => this.toggle('.files-panel', 'layout-files'))
+    this.listen('layout-files', () => this.toggleFiles())
+    this.listen('files-collapse', () => this.toggleFiles())
     this.listen('layout-source', () => this.togglePane('source'))
     this.listen('layout-preview', () => this.togglePane('preview'))
     this.listen('pane-collapse-source', () => this.togglePane('source'))
@@ -44,11 +45,13 @@ export class WorkbenchLayout {
     element('editor-workspace').hidden = false
   }
 
-  private toggle(selector: string, control: string): void {
-    const panel = document.querySelector<HTMLElement>(selector)
+  /** File tree and outline share one column; the button on its divider stays outside it and brings it back. */
+  private toggleFiles(): void {
+    const panel = document.querySelector<HTMLElement>('.files-panel')
     if (!panel) return
     panel.hidden = !panel.hidden
-    element(control).setAttribute('aria-pressed', String(!panel.hidden))
+    element('layout-files').setAttribute('aria-pressed', String(!panel.hidden))
+    element('files-collapse').setAttribute('aria-expanded', String(!panel.hidden))
   }
 
   private pane(pane: Pane): HTMLElement | null {

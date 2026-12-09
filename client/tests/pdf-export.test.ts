@@ -15,7 +15,7 @@ import { readFileSync } from 'node:fs'
 describe('the Download PDF control', () => {
   const markup = readFileSync(new URL('../src/renderer/index.html', import.meta.url), 'utf8')
   it('sits in the PDF toolbar beside Log and Comments, disabled until a compile succeeds', () => {
-    expect(markup).toMatch(/<div class="compile-actions">[\s\S]*?<button id="comments-open"[\s\S]*?<\/button><button id="pdf-download" class="text-button" data-lock disabled title="把最近一次编译成功的 PDF 另存到本机">下载 PDF<\/button><\/div>/)
+    expect(markup).toMatch(/<div class="compile-actions">[\s\S]*?<button id="comments-open"[\s\S]*?<\/button><button id="pdf-download" class="text-button" data-lock disabled aria-label="下载 PDF" title="把最近一次编译成功的 PDF 另存到本机"><svg [\s\S]*?<\/svg><\/button><\/div>/)
   })
   it.each(['en', 'ko'] as const)('has %s text for every fixed message and keeps saved paths literal', locale => {
     for (const text of ['下载 PDF', '把最近一次编译成功的 PDF 另存到本机', '保存 PDF', '还没有编译成功的 PDF，请先编译。', '磁盘空间不足，PDF 未保存。',

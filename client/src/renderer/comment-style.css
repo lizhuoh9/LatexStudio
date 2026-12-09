@@ -11,26 +11,26 @@
 #comment-panel .comment-heading #comment-close { margin-inline-start: auto; }
 /* Two sub-pages: open comments and comments marked as fixed. */
 #comment-panel .comment-tabs { display: flex; gap: 2px; padding: 0 8px; border-bottom: 1px solid var(--frame-border, #e3e8f2); background: var(--surface-paper, #ffffff); }
-#comment-panel .comment-tab { display: inline-flex; align-items: center; gap: 5px; margin-bottom: -1px; padding: 6px 10px 5px; border: 0; border-bottom: 2px solid transparent; border-radius: 0; background: none; color: var(--text-secondary, #3f4859); font-size: 12px; font-weight: 500; white-space: nowrap; cursor: pointer; }
+#comment-panel .comment-tab { display: inline-flex; align-items: center; gap: 5px; margin-bottom: -1px; padding: 6px 10px 5px; border: 0; border-bottom: 2px solid transparent; border-radius: 0; background: none; color: var(--text-secondary, #3f4859); font-size: 13px; font-weight: 500; white-space: nowrap; cursor: pointer; }
 #comment-panel .comment-tab:hover { color: #111827; background: #f4f6fa; }
 #comment-panel .comment-tab:focus-visible { outline: 2px solid #3b58eb; outline-offset: -2px; border-radius: 4px; }
 #comment-panel .comment-tab[aria-selected="true"] { color: #111827; font-weight: 600; }
 #comment-panel #comment-tab-open[aria-selected="true"] { border-bottom-color: #dc2626; }
 #comment-panel #comment-tab-resolved[aria-selected="true"] { border-bottom-color: #16a34a; }
 #comment-panel #comment-tab-archived[aria-selected="true"] { border-bottom-color: #64748b; }
-#comment-panel .comment-tab-count { min-width: 16px; padding: 0 5px; border-radius: 999px; background: #eef1f7; color: #3f4859; font-size: 10.5px; line-height: 16px; text-align: center; }
+#comment-panel .comment-tab-count { min-width: 16px; padding: 0 5px; border-radius: 999px; background: #eef1f7; color: #3f4859; font-size: 11px; line-height: 16px; text-align: center; }
 #comment-panel #comment-tab-open[aria-selected="true"] .comment-tab-count { background: #fee2e2; color: #991b1b; }
 #comment-panel #comment-tab-resolved[aria-selected="true"] .comment-tab-count { background: #dcfce7; color: #166534; }
 #comment-panel .comment-compose { display: grid; gap: 8px; padding: 10px 12px; border-bottom: 1px solid var(--frame-border, #e3e8f2); background: #fffdfd; }
-#comment-panel blockquote { margin: 0; padding: 6px 8px; border-left: 3px solid #dc2626; background: #fef2f2; color: #374151; font-size: 12px; line-height: 1.45; max-height: 76px; overflow: auto; overflow-wrap: anywhere; }
-#comment-panel textarea { width: 100%; box-sizing: border-box; min-height: 56px; resize: vertical; font: inherit; font-size: 12px; line-height: 1.45; padding: 6px 8px; border: 1px solid #cbd3e2; border-radius: 8px; background: #ffffff; color: #111827; }
+#comment-panel blockquote { margin: 0; padding: 6px 8px; border-left: 3px solid #dc2626; background: #fef2f2; color: #374151; font-size: 13px; line-height: 1.45; max-height: 76px; overflow: auto; overflow-wrap: anywhere; }
+#comment-panel textarea { width: 100%; box-sizing: border-box; min-height: 56px; resize: vertical; font: inherit; font-size: 13px; line-height: 1.45; padding: 6px 8px; border: 1px solid #cbd3e2; border-radius: 8px; background: #ffffff; color: #111827; }
 #comment-panel textarea:focus-visible { outline: 2px solid #3b58eb; outline-offset: 1px; }
-#comment-panel .comment-identity, #comment-panel .comment-status { margin: 0; color: var(--text-secondary, #3f4859); font-size: 11px; line-height: 1.45; }
+#comment-panel .comment-identity, #comment-panel .comment-status { margin: 0; color: var(--text-secondary, #3f4859); font-size: 12px; line-height: 1.45; }
 #comment-panel .comment-status { padding: 10px 12px; }
 #comment-panel .button-row { display: flex; justify-content: flex-end; flex-wrap: wrap; gap: 6px; }
-#comment-panel .button-row button { font-size: 12px; padding: 4px 12px; border-radius: 8px; }
+#comment-panel .button-row button { font-size: 13px; padding: 4px 12px; border-radius: 8px; }
 #comment-list { list-style: none; margin: 0; padding: 8px; overflow: auto; flex: 1; display: grid; align-content: start; gap: 8px; }
-#comment-list .comment-thread { display: grid; gap: 6px; padding: 8px 10px; background: #ffffff; border: 1px solid #e5e7eb; border-left: 4px solid #dc2626; border-radius: 8px; font-size: 12px; line-height: 1.45; }
+#comment-list .comment-thread { display: grid; gap: 6px; padding: 8px 10px; background: #ffffff; border: 1px solid #e5e7eb; border-left: 4px solid #dc2626; border-radius: 8px; font-size: 13px; line-height: 1.45; }
 #comment-list .comment-thread.is-resolved { border-left-color: #16a34a; background: #f6fef9; }
 #comment-list .comment-thread.is-archived { border-left-color: #94a3b8; background: #f8fafc; }
 #comment-list .comment-thread.is-stale { border-top-style: dashed; border-right-style: dashed; border-bottom-style: dashed; }
@@ -52,19 +52,19 @@
 #comment-list .comment-thread.is-collapsed .comment-quote { -webkit-line-clamp: 1; }
 #comment-list .comment-thread.is-collapsed .comment-body { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
 #comment-list .comment-quote:focus-visible { outline: 2px solid #3b58eb; outline-offset: 2px; border-radius: 4px; }
-#comment-list .comment-meta { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 8px; color: var(--text-secondary, #3f4859); font-size: 11px; }
+#comment-list .comment-meta { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 8px; color: var(--text-secondary, #3f4859); font-size: 12px; }
 #comment-list .comment-author { color: #111827; font-weight: 600; overflow-wrap: anywhere; }
-#comment-list .comment-badge { padding: 0 7px; border-radius: 999px; background: #eef1f7; color: #3f4859; font-size: 10.5px; white-space: nowrap; }
+#comment-list .comment-badge { padding: 0 7px; border-radius: 999px; background: #eef1f7; color: #3f4859; font-size: 11px; white-space: nowrap; }
 #comment-list .comment-badge.is-fixed { background: #dcfce7; color: #166534; }
 #comment-list .comment-badge.is-stale { background: #fef3c7; color: #92400e; }
 #comment-list .comment-badge.is-archived { background: #e2e8f0; color: #334155; }
 #comment-list .comment-body { margin: 0; white-space: pre-wrap; overflow-wrap: anywhere; color: #111827; }
 #comment-list .comment-replies { list-style: none; margin: 0; padding: 0 0 0 10px; border-left: 2px solid #e5e7eb; display: grid; gap: 6px; }
-#comment-list .comment-resolved-note, #comment-list .comment-location { margin: 0; color: var(--text-secondary, #3f4859); font-size: 11px; overflow-wrap: anywhere; }
+#comment-list .comment-resolved-note, #comment-list .comment-location { margin: 0; color: var(--text-secondary, #3f4859); font-size: 12px; overflow-wrap: anywhere; }
 #comment-list .comment-resolved-note { color: #166534; }
-#comment-list .comment-archived-note { margin: 0; color: #475569; font-size: 11px; overflow-wrap: anywhere; }
+#comment-list .comment-archived-note { margin: 0; color: #475569; font-size: 12px; overflow-wrap: anywhere; }
 #comment-list .comment-actions { display: flex; flex-wrap: wrap; gap: 4px; }
-#comment-list .comment-actions button { font-size: 11px; padding: 2px 9px; border-radius: 7px; border: 1px solid #cbd3e2; background: #ffffff; color: #1f2937; }
+#comment-list .comment-actions button { font-size: 12px; padding: 2px 9px; border-radius: 7px; border: 1px solid #cbd3e2; background: #ffffff; color: #1f2937; }
 #comment-list .comment-actions button:hover:not(:disabled) { background: #e4e9f3; }
 #comment-list .comment-actions .comment-resolve { border-color: #86efac; background: #f0fdf4; color: #166534; font-weight: 600; }
 #comment-list .comment-actions .comment-resolve::before { content: '✓'; margin-inline-end: 4px; }
@@ -72,13 +72,13 @@
 #comment-list .comment-actions .comment-archive { border-color: #cbd5e1; background: #f1f5f9; color: #1e293b; font-weight: 600; }
 #comment-list .comment-actions .comment-archive:hover:not(:disabled) { background: #e2e8f0; }
 #comment-list .comment-reply-form { display: grid; gap: 6px; }
-body[data-ui-theme="overleaf"] #comments-open { color: #111827; font-size: 11px; border-radius: 8px; padding: 3px 9px; border: 1px solid transparent; }
+body[data-ui-theme="overleaf"] #comments-open { color: #111827; gap: 4px; min-width: 28px; min-height: 28px; border-radius: 8px; padding: 0 5px; border: 1px solid transparent; }
 body[data-ui-theme="overleaf"] #comments-open:is(:hover, :focus-visible), body[data-ui-theme="overleaf"] #comments-open[aria-expanded="true"] { background: #e4e9f3; color: #111827; border-color: #cbd3e2; }
-#comment-count:not(:empty) { display: inline-block; margin-inline-start: 5px; min-width: 16px; padding: 0 4px; border-radius: 999px; background: #dc2626; color: #ffffff; font-size: 10px; line-height: 16px; text-align: center; }
+#comment-count:not(:empty) { display: inline-block; min-width: 16px; padding: 0 4px; border-radius: 999px; background: #dc2626; color: #ffffff; font-size: 11px; line-height: 16px; text-align: center; }
 #pdf-pages .pdf-comment-layer { position: absolute; inset: 0; z-index: 0; pointer-events: none; }
 #pdf-pages .pdf-comment-mark { position: absolute; border-radius: 2px; mix-blend-mode: multiply; }
 #pdf-pages .pdf-comment-mark.is-open { background: rgba(239, 68, 68, 0.26); box-shadow: inset 0 -2px 0 rgba(220, 38, 38, 0.85); }
 #pdf-pages .pdf-comment-mark.is-active { outline: 2px solid rgba(59, 88, 235, 0.8); outline-offset: 1px; }
-#pdf-comment-add { position: fixed; z-index: 60; padding: 4px 12px; border: 0; border-radius: 999px; background: #dc2626; color: #ffffff; font-size: 12px; font-weight: 600; box-shadow: 0 4px 14px rgba(15, 23, 42, 0.25); cursor: pointer; }
+#pdf-comment-add { position: fixed; z-index: 60; padding: 4px 12px; border: 0; border-radius: 999px; background: #dc2626; color: #ffffff; font-size: 13px; font-weight: 600; box-shadow: 0 4px 14px rgba(15, 23, 42, 0.25); cursor: pointer; }
 #pdf-comment-add:hover { background: #b91c1c; }
 #pdf-comment-add:focus-visible { outline: 2px solid #3b58eb; outline-offset: 2px; }

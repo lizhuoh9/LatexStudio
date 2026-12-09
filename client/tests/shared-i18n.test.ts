@@ -156,7 +156,7 @@ describe('literal trusted-template interpolation', () => {
     }
   })
   it.each(foreignLocales)('preserves path/name boundaries and replacement metacharacters in %s', locale => {
-    const entry = pattern('主文件：{0} · 项目根目录：{1}')
+    const entry = pattern('编译（Ctrl+Enter / ⌘Enter） · 主文件：{0} · 项目根目录：{1}')
     const values = {
       '{0}': '保存/取消.tex',
       '{1}': 'D:\\保存\\取消 $& $1 $` $\' {0} <img src=x onerror=保存()>'

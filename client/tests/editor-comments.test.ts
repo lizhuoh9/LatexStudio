@@ -403,7 +403,7 @@ describe('comment workflow in the editor', () => {
     cards()[0]!.button('重新打开').click(); await settle()
     expect(api.setResolved).toHaveBeenLastCalledWith(idOf(1), false)
     expect(counts()).toEqual(['1', '0', '0'])
-    expect(get('comment-count').textContent).toBe('1')
+    expect(get('comment-count').textContent).toBe('1'); expect(get('comments-open').getAttribute('aria-label')).toBe('评论：1 条未解决')
     expect(provider(1).children.map(node => node.className)).toEqual(['pdf-comment-mark is-open'])
   })
 
@@ -463,7 +463,7 @@ describe('comment highlights', () => {
 describe('comment markup and catalog', () => {
   const markup = readFileSync(new URL('../src/renderer/index.html', import.meta.url), 'utf8')
   it('adds one comment toggle beside the log toggle, a hidden panel inside the PDF column and a hidden add button', () => {
-    expect(markup).toMatch(/<button id="log-open"[^>]*>日志<\/button><button id="comments-open" class="text-button" aria-controls="comment-panel" aria-expanded="false"/)
+    expect(markup).toMatch(/<button id="log-open"[^>]*>(?:(?!<\/button>).)*<\/button><button id="comments-open" class="text-button" aria-controls="comment-panel" aria-expanded="false"/)
     expect(markup).toMatch(/<aside id="comment-panel" class="comment-panel" aria-labelledby="comment-title" hidden>/)
     expect(markup).toMatch(/<div class="comment-tabs" role="tablist" aria-label="评论分类"><button id="comment-tab-open" [^>]*role="tab" aria-selected="true" aria-controls="comment-list">未解决<span id="comment-open-count"/)
     expect(markup).toMatch(/<button id="comment-tab-resolved" [^>]*role="tab" aria-selected="false" aria-controls="comment-list" tabindex="-1">已修改<span id="comment-resolved-count"/)

@@ -594,7 +594,7 @@ export const MESSAGE_TRANSLATIONS = [
   ['操作未完成，请重试。', 'The operation did not complete. Please retry.', '작업을 완료하지 못했습니다. 다시 시도하세요.'],
   ['正在处理上一项操作，请稍候。', 'The previous operation is still running. Please wait.', '이전 작업을 처리 중입니다. 잠시 기다려 주세요.'],
   ['已保存到本地', 'Saved locally', '로컬에 저장됨'],
-  ['● 未保存', '● Unsaved', '● 저장되지 않음'],
+  ['未保存', 'Unsaved', '저장되지 않음'],
   ['文件在外部发生变化。此处的编辑内容已保留，不会静默覆盖。', 'The file changed externally. Your edits have been kept and will not be overwritten silently.', '파일이 외부에서 변경되었습니다. 편집 내용은 유지되며 알림 없이 덮어쓰지 않습니다.'],
   ['文件在外部发生变化。编辑内容已保留，请比较后重新载入或另存副本。', 'The file changed externally. Your edits have been kept. Compare, then reload or save a copy.', '파일이 외부에서 변경되었습니다. 편집 내용은 유지됩니다. 비교한 후 다시 불러오거나 사본을 저장하세요.'],
   ['此文件是二进制附件，保留在本地目录，不作为文本打开。', 'This is a binary attachment. It stays in the local directory and will not open as text.', '이 파일은 바이너리 첨부 파일입니다. 로컬 디렉터리에 유지되며 텍스트로 열지 않습니다.'],

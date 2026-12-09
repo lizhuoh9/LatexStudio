@@ -150,6 +150,8 @@ export class CommentPanel {
       element(`comment-${tab}-count`).textContent = String(counts[tab])
     }
     element('comment-count').textContent = open ? String(open) : ''
+    // The icon button is named by its label alone, so the number beside the icon has to be in it.
+    uiAttribute(element('comments-open'), 'aria-label', open ? `评论：${open} 条未解决` : '评论')
   }
 
   private summary(state: CommentPanelState, shown: number): void {

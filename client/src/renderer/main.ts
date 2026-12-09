@@ -1,3 +1,7 @@
+import '@fontsource-variable/inter/wght.css'
+import '@fontsource-variable/inter/wght-italic.css'
+import '@fontsource-variable/noto-sans-sc/wght.css'
+import './interface-fonts.css'
 import './style.css'
 import './setup-style.css'
 import './collaboration-style.css'
@@ -10,9 +14,11 @@ import './file-outline-style.css'
 import './workspace-layout-style.css'
 import './comment-style.css'
 import { WorkbenchLayout } from './workbench-layout'
+import { compileShortcut } from './compile-shortcut'
 import type { CommentApi } from '../shared/comment-contracts'
 import { CommentsController } from './comments'
 import { WorkspaceSplitter } from './workspace-splitter'
+import { followPdfToolbar } from './pdf-toolbar-space'
 import { FileOutline } from './file-outline'
 import { AccountMenu } from './account-menu'
 import type { ProjectLibraryApi } from '../shared/project-library-contracts'
@@ -49,6 +55,7 @@ import type { UpdateApi } from '../shared/update-contracts'
 import { LocalePanel, initializeLocalePreference } from './locale-panel'
 import { startDomLocalization, uiAttribute, uiText } from './i18n-dom'
 import './i18n-style.css'
+import './glass-style.css'
 
 declare global { interface Window { paperstudio: WorkspaceApi } }
 
@@ -164,8 +171,17 @@ class Workbench {
     // A login or startup dialog can cover the home page while the account becomes known; read the cloud list once it closes.
     const dialogClosed = (): void => queueMicrotask(() => this.library.resumeCloud())
     document.addEventListener('close', dialogClosed, true)
+    const shortcut = compileShortcut({
+      editorVisible: () => document.body.dataset.page === 'editor' && document.body.dataset.history !== 'open',
+      dialogOpen: () => Boolean(document.querySelector('dialog[open]')),
+      compile: () => element<HTMLButtonElement>('compile').click()
+    })
+    document.addEventListener('keydown', shortcut, true)
+    const stopToolbarSpace = followPdfToolbar(document.querySelector<HTMLElement>('.preview-toolbar')!, element('preview-panel'))
     window.addEventListener('unload', () => {
       document.removeEventListener('close', dialogClosed, true)
+      document.removeEventListener('keydown', shortcut, true)
+      stopToolbarSpace()
       this.language.dispose()
       this.sharing?.dispose()
       this.editor.destroy()
@@ -424,7 +440,7 @@ class Workbench {
     }
     if (buffer.path) text('active-file', buffer.path)
     else uiText(element('active-file'), '源文件')
-    text('save-state', buffer.path ? (buffer.dirty ? '● 未保存' : '已保存到本地') : '未打开文件')
+    text('save-state', buffer.path ? (buffer.dirty ? '未保存' : '已保存到本地') : '未打开文件')
     element('save-state').classList.toggle('dirty', buffer.dirty)
     element('external-warning').hidden = !buffer.conflict
     if (buffer.conflict) this.layout.showSource() // The warning and its recovery buttons live in the source pane.
@@ -455,8 +471,8 @@ class Workbench {
   private compileIdentity(): void {
     const main = element<HTMLSelectElement>('main-file').value
     const compile = element<HTMLButtonElement>('compile')
-    uiText(compile, main ? `▶ 编译 ${main.split('/').at(-1)}` : '▶ 编译')
-    uiAttribute(compile, 'title', main ? `主文件：${main} · 项目根目录：${this.documents.project?.root ?? ''}` : '请先打开含有主文件的论文项目')
+    element('compile-file').textContent = main.split('/').at(-1) ?? ''
+    uiAttribute(compile, 'title', main ? `编译（Ctrl+Enter / ⌘Enter） · 主文件：${main} · 项目根目录：${this.documents.project?.root ?? ''}` : '请先打开含有主文件的论文项目')
     uiAttribute(compile, 'aria-label', main ? `编译主文件 ${main}` : '编译论文')
   }
 

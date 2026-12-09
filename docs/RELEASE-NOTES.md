@@ -21,11 +21,12 @@ Unsigned development build. The Mac version is not notarized by Apple and is bui
 
 ### What's new in {{VERSION}}
 
-- **Restore the whole project from History.** Choose a record in History and click "Restore project to this version…": every file goes back to its newest record at or before that one. Files that only have later records, files that no longer exist, and images or other binary files are left alone. A confirmation lists every file before anything is written, and each restored file gets a new history record, so you can go back again.
-- **"Current" tag in History.** When a file's newest record is exactly what the file contains now, the record shows a small "Current" tag, and "Restore this file version…" is greyed out for it. If a restore is canceled, changes nothing or fails, the reason now stays under the buttons instead of disappearing after a few seconds.
-- **Compare before and after while editing.** Changed lines get a thin mark next to the line numbers: blue for changed, green for added, a red triangle where lines were deleted. Click a mark to see the old and new text, with the changed words highlighted. "Flip" switches between the old and new text in place without changing the file (holding Alt does the same), and "Restore old text" puts that one change back (Undo works). "Compare with" defaults to "Last save"; you can also pick "When opened" or one of the file's last 10 history records.
-- **Open a single image.** Clicking a png, jpg, gif, webp, svg, bmp, avif or ico file in the file tree shows it above the source, with "Fit to window" and "Actual size"; × or Esc closes it. If the image changes on disk it is read again. eps, pdf and tiff are not supported yet; the size limit is 50 MiB.
-- **Less explanatory text.** Long explanations on the account, cloud project, join and share screens have been removed; the buttons and necessary messages stay.
+- **New look.** The files, source and PDF are now rounded panels on one plain background. The PDF toolbar, menus and dialogs are frosted glass, and PDF pages scroll under the toolbar.
+- **New interface fonts.** English text and numbers use Inter, and Chinese text uses Noto Sans SC. Both are open source and ship with the app, so nothing is downloaded. Korean text uses the system font, and the source editor and compile log keep fixed-width fonts.
+- **The PDF toolbar fits on one row.** "Compile" and "Compile options" are now one button. The log, comments and download are icons; hover over one to see its name. In a narrow window, less important items such as the page arrows are hidden first.
+- **Compile with Ctrl+Enter** (⌘Enter on a Mac). In the source editor this replaces the old "insert blank line" shortcut. In the comment box it still sends the comment.
+- **Collapse the file tree.** Click the arrow on the divider next to the file tree, or use "File tree" in the "Layout" menu.
+- **Easier to read.** Interface text is slightly larger, and pale text is darker.
 
 Earlier changes are listed only in the Chinese section.
 
@@ -48,11 +49,12 @@ Earlier changes are listed only in the Chinese section.
 
 ### {{VERSION}}의 새 기능
 
-- **이력에서 프로젝트 전체를 복원할 수 있습니다.** 이력에서 기록을 하나 고르고 "프로젝트를 이 버전으로 복원…"을 누르면, 모든 파일이 그 기록 시점 또는 그 이전의 가장 최근 기록으로 돌아갑니다. 그 뒤에만 기록이 있는 파일, 이미 없는 파일, 이미지 같은 바이너리 파일은 그대로 둡니다. 쓰기 전에 바뀔 파일 목록을 보여 주고 확인을 받으며, 복원한 파일마다 새 이력 기록이 남으므로 다시 되돌릴 수 있습니다.
-- **이력의 "현재" 표시.** 어떤 파일의 가장 최근 기록이 지금 파일 내용과 똑같으면 그 기록에 작은 "현재" 표시가 붙고, "이 파일 버전 복원…" 버튼은 회색으로 바뀝니다. 복원을 취소했거나, 바뀐 것이 없거나, 실패했을 때는 그 이유가 몇 초 뒤 사라지지 않고 버튼 아래에 남습니다.
-- **편집하면서 수정 전후를 비교할 수 있습니다.** 바뀐 줄의 줄 번호 옆에 얇은 표시가 생깁니다. 파란색은 수정, 초록색은 추가, 빨간 삼각형은 줄이 삭제된 자리입니다. 표시를 누르면 이전 글과 새 글이 바뀐 단어가 강조된 채로 보입니다. "번갈아 보기"는 파일을 바꾸지 않고 제자리에서 이전 글과 새 글을 번갈아 보여 주고(Alt를 누르고 있어도 됩니다), "이전 글로 되돌리기"는 그 한 곳만 되돌립니다(실행 취소 가능). "비교 대상"은 기본이 "마지막 저장"이고, "파일을 열었을 때"나 그 파일의 최근 이력 기록 10개 중 하나를 고를 수 있습니다.
-- **이미지를 따로 볼 수 있습니다.** 파일 트리에서 png, jpg, gif, webp, svg, bmp, avif, ico 파일을 누르면 소스 위에 표시되며 "창에 맞추기"와 "실제 크기"를 고를 수 있고, × 또는 Esc로 닫습니다. 디스크에서 이미지가 바뀌면 다시 읽습니다. eps, pdf, tiff는 아직 지원하지 않으며 크기 한도는 50 MiB입니다.
-- **설명 문구를 줄였습니다.** 계정, 클라우드 프로젝트, 참여, 공유 화면의 긴 설명을 지우고 버튼과 꼭 필요한 안내만 남겼습니다.
+- **새 화면 디자인.** 파일, 소스, PDF가 단색 배경 위의 둥근 패널로 바뀌었습니다. PDF 도구 모음, 메뉴, 대화 상자는 반투명 유리 모양이며, PDF 페이지는 도구 모음 아래로 스크롤됩니다.
+- **새 화면 글꼴.** 영문과 숫자는 Inter, 중국어는 Noto Sans SC를 씁니다. 둘 다 오픈 소스이고 앱에 들어 있어 따로 내려받지 않습니다. 한국어는 시스템 글꼴을 쓰고, 소스 편집기와 컴파일 로그는 고정폭 글꼴을 그대로 씁니다.
+- **PDF 도구 모음이 한 줄로 정리되었습니다.** "컴파일"과 "컴파일 옵션"이 버튼 하나로 합쳐졌습니다. 로그, 댓글, 다운로드는 아이콘이며, 마우스를 올리면 이름이 보입니다. 창이 좁으면 페이지 화살표처럼 덜 중요한 항목부터 숨깁니다.
+- **Ctrl+Enter로 컴파일** (Mac은 ⌘Enter). 소스 편집기에서는 기존의 "빈 줄 삽입" 단축키를 대신합니다. 댓글 입력란에서는 전과 같이 댓글을 보냅니다.
+- **파일 트리를 접을 수 있습니다.** 파일 트리 옆 구분선의 화살표를 누르거나 "레이아웃" 메뉴의 "파일 트리"를 쓰세요.
+- **읽기 쉬워졌습니다.** 화면 글자가 조금 커지고, 흐린 글자가 더 진해졌습니다.
 
 이전 변경 사항은 중국어 안내에만 있습니다.
 
@@ -69,6 +71,13 @@ Earlier changes are listed only in the Chinese section.
 
 <details>
 <summary>版本说明与开发者资料</summary>
+
+- **新界面**：文件、源码和 PDF 变成纯色背景上的圆角面板；PDF 工具栏、菜单和弹窗是毛玻璃，PDF 页面从工具栏下面滚过。
+- **新界面字体**：英文和数字用 Inter，中文用 Noto Sans SC（思源黑体）。两者都是开源字体，随软件提供，不用另外下载。韩文用系统字体，源码编辑区和编译日志仍是等宽字体。
+- **PDF 工具栏只占一行**：“编译”和“编译选项”合成一个按钮；日志、评论、下载改成图标，鼠标停在上面会显示名称。窗口较窄时，先隐藏翻页箭头等次要项目。
+- **按 Ctrl+Enter 编译**（Mac 上是 ⌘Enter）：在源码编辑区里，它取代了原来的“插入空行”；在评论框里仍然是发送评论。
+- **文件树可以收起**：点文件树旁边分隔线上的箭头，或用“布局”菜单里的“文件树”。
+- **更容易看清**：界面文字略大，原来偏淡的文字加深。
 
 - **历史里可以“将项目恢复至此版本”**：在历史里选一条记录，点“将项目恢复至此版本…”，每个文件都回到这条记录当时或更早的最新一条记录；之后才有记录的文件、已经不存在的文件和图片等二进制文件不动。写入前会列出所有文件请你确认；每恢复一个文件都会新增一条历史记录，可以再恢复回来。
 - **历史里标出“当前”**：某个文件最新的那条记录与现在的文件完全相同时，记录旁显示小标签“当前”，选中它时“恢复此文件版本…”变灰。恢复被取消、没有变化或失败时，原因留在按钮下方，不再几秒后消失。

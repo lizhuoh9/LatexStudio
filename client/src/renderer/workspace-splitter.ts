@@ -1,5 +1,12 @@
 import { element } from './dom'
 
+/** A panel with the margins that keep it apart from its neighbours: the edges of its grid track. */
+function track(panel: HTMLElement): { left: number; right: number } {
+  const box = panel.getBoundingClientRect()
+  const margins = typeof getComputedStyle === 'function' ? getComputedStyle(panel) : null
+  return { left: box.left - (parseFloat(margins?.marginLeft ?? '') || 0), right: box.right + (parseFloat(margins?.marginRight ?? '') || 0) }
+}
+
 /** View-only split; never touches the editor document, project, or persisted settings. */
 export class WorkspaceSplitter {
   private host = document.querySelector<HTMLElement>('.workspace')!
@@ -25,8 +32,8 @@ export class WorkspaceSplitter {
   }
 
   private set(clientX: number): void {
-    const start = this.source.getBoundingClientRect().left
-    const width = this.preview.getBoundingClientRect().right - start
+    const start = track(this.source).left
+    const width = track(this.preview).right - start
     if (width <= 0 || !Number.isFinite(clientX)) return
     const minimum = Math.min(180, width / 2)
     const source = Math.max(minimum, Math.min(width - minimum, clientX - start))
@@ -54,7 +61,7 @@ export class WorkspaceSplitter {
   private key = (event: KeyboardEvent): void => {
     if (!this.available() || !['ArrowLeft', 'ArrowRight', 'Home', 'End'].includes(event.key)) return
     event.preventDefault()
-    const source = this.source.getBoundingClientRect(), preview = this.preview.getBoundingClientRect()
+    const source = track(this.source), preview = track(this.preview)
     const x = event.key === 'Home' ? source.left : event.key === 'End' ? preview.right
       : source.right + (event.key === 'ArrowLeft' ? -24 : 24)
     this.set(x)

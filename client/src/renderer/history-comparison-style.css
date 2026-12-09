@@ -1,4 +1,4 @@
-[data-history-comparison] { background: #fff; color: #111827; font: 12.5px/1.65 var(--font-mono, monospace); tab-size: 2; }
+[data-history-comparison] { background: #fff; color: #111827; font: 13px/1.65 var(--font-mono, monospace); tab-size: 2; }
 [data-history-comparison] .history-line { display: grid; grid-template-columns: 44px 44px 24px minmax(0,1fr); min-height: 21px; padding-inline-end: 12px; }
 [data-history-comparison] :is(.history-old-number, .history-new-number, .history-line-mark) { color: #8490a3; background: #fafbfe; text-align: right; padding-inline: 6px; user-select: none; font-variant-numeric: tabular-nums; border-right: 1px solid #e9edf5; }
 [data-history-comparison] .history-line-text { white-space: pre-wrap; overflow-wrap: anywhere; font: inherit; padding-left: 8px; }

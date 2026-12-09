@@ -1,0 +1,81 @@
+/* Floating panels on one plain background, and glass where something really lies underneath: the PDF toolbar, menus, the
+   notice, the PDF find card, the divider buttons and dialogs. The panels themselves are solid: blur over a plain colour shows
+   nothing. Loaded last.
+   Glass is drawn on ::before where a menu opens inside the control: glass inside glass would lose its blur. */
+body[data-ui-theme="overleaf"] {
+  --desk: #eceef2;
+  --panel: #f5f6f8;
+  --panel-gap: 10px;
+  --panel-radius: 18px;
+  --panel-line: rgba(17, 24, 39, 0.09);
+  --panel-shadow: 0 0 0 0.5px rgba(17, 24, 39, 0.14), 0 6px 22px rgba(17, 24, 39, 0.08);
+  /* Dense enough that the text above stays at 4.5:1 even over a black figure. */
+  --glass-bar: rgba(255, 255, 255, 0.72);
+  --glass-menu: rgba(255, 255, 255, 0.82);
+  --glass-dialog: rgba(255, 255, 255, 0.86);
+  --glass-blur: blur(14px) saturate(1.5);
+  --glass-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.95), 0 0 0 0.5px rgba(17, 24, 39, 0.16), 0 6px 22px rgba(17, 24, 39, 0.12);
+  /* The PDF starts this far down and scrolls under its toolbar. Page positions count from below the toolbar, so they need no change. */
+  --pdf-toolbar-space: 52px;
+  background: var(--desk);
+}
+
+/* Window */
+body[data-ui-theme="overleaf"] .app-shell { grid-template-rows: 54px minmax(0, 1fr); }
+body[data-ui-theme="overleaf"][data-page="home"] .app-shell { grid-template-rows: 60px minmax(0, 1fr); }
+body[data-ui-theme="overleaf"] .topbar { background: transparent; border-bottom-color: transparent; padding-inline: 18px; }
+body[data-ui-theme="overleaf"] :is(.project-home, .dashboard-content) { background: transparent; }
+body[data-ui-theme="overleaf"] #project-library .pl-columns { color: #566176; }
+body[data-ui-theme="overleaf"] .editor-header-actions { padding: 3px 4px 3px 8px; border-radius: 999px; background: var(--panel); box-shadow: var(--panel-shadow); }
+body[data-ui-theme="overleaf"] .project-heading strong { padding: 5px 18px; border-color: transparent; background: var(--panel); box-shadow: var(--panel-shadow); }
+
+/* Panels: half a gap on each side of a divider, a whole gap at the window edge. */
+body[data-ui-theme="overleaf"] :is(.files-panel, .editor-panel, .preview-panel, #history-files, #history-comparison-panel, #revision-panel, #log-panel) {
+  margin: 0 calc(var(--panel-gap) / 2) var(--panel-gap); border: 0; border-radius: var(--panel-radius); box-shadow: var(--panel-shadow);
+}
+body[data-ui-theme="overleaf"] :is(.files-panel, #history-files) { margin-left: var(--panel-gap); background: var(--panel); }
+body[data-ui-theme="overleaf"] :is(.preview-panel, #revision-panel, #log-panel) { margin-right: var(--panel-gap); }
+body[data-ui-theme="overleaf"] .workspace:has(.files-panel[hidden]) :is(.editor-panel, #log-panel) { margin-left: var(--panel-gap); }
+body[data-ui-theme="overleaf"] .workspace:has(.files-panel[hidden]):has(.editor-panel[hidden]) .preview-panel { margin-left: var(--panel-gap); }
+body[data-ui-theme="overleaf"] .workspace:has(.preview-panel[hidden]) .editor-panel { margin-right: var(--panel-gap); }
+body[data-ui-theme="overleaf"] :is(.files-panel, #log-panel) { overflow: hidden; }
+body[data-ui-theme="overleaf"] .files-panel :is(.paper-contents, .panel-heading, .project-actions, .panel-footer, #file-outline) { background: transparent; border-color: var(--panel-line); }
+body[data-ui-theme="overleaf"] .dashboard-sidebar { margin: 0 0 var(--panel-gap) var(--panel-gap); border: 0; border-radius: var(--panel-radius); background: var(--panel); box-shadow: var(--panel-shadow); }
+
+/* The source panel does not clip: its divider handle reaches across the gap, so the corners are rounded one by one. */
+body[data-ui-theme="overleaf"] .editor-tabs { border-radius: var(--panel-radius) var(--panel-radius) 0 0; }
+body[data-ui-theme="overleaf"] #source-editor { border-radius: 0 0 var(--panel-radius) var(--panel-radius); }
+body[data-ui-theme="overleaf"] .image-viewer { border-radius: var(--panel-radius); overflow: hidden; }
+body[data-ui-theme="overleaf"] #source-preview-splitter { right: calc(0px - var(--panel-gap)); width: var(--panel-gap); padding: 0 3px; background-clip: content-box; }
+
+/* PDF: the page scrolls under the toolbar. With the comment list open the toolbar has its own row above both. */
+body[data-ui-theme="overleaf"] .preview-panel { overflow: clip; background: #e4e7ec; }
+body[data-ui-theme="overleaf"] .preview-toolbar { margin: 8px; padding: 5px 7px; border: 0; border-radius: 20px; background: transparent; box-shadow: var(--glass-shadow); }
+body[data-ui-theme="overleaf"] .preview-toolbar::before { content: ''; position: absolute; inset: 0; z-index: -1; border-radius: inherit; background: var(--glass-bar); backdrop-filter: var(--glass-blur); }
+body[data-ui-theme="overleaf"] .preview-toolbar .environment { color: #3f4859; }
+body[data-ui-theme="overleaf"] .preview-toolbar #compile { border-radius: 14px 0 0 14px; }
+body[data-ui-theme="overleaf"] .preview-toolbar .advanced-compile > summary { border-radius: 0 14px 14px 0; }
+body[data-ui-theme="overleaf"] .preview-panel:not(:has(> #comment-panel:not([hidden]))) > .preview-toolbar { position: absolute; inset: 0 0 auto; }
+body[data-ui-theme="overleaf"] .preview-panel:not(:has(> #comment-panel:not([hidden]))) #pdf-pages { min-height: calc(100% - var(--pdf-toolbar-space)); margin-top: var(--pdf-toolbar-space); }
+body[data-ui-theme="overleaf"] .preview-panel:not(:has(> #comment-panel:not([hidden]))) #pdf-pages:empty { min-height: 100%; margin-top: 0; }
+body[data-ui-theme="overleaf"] .preview-panel:not(:has(> #comment-panel:not([hidden]))) .pdf-find { top: calc(var(--pdf-toolbar-space) + 4px); }
+body[data-ui-theme="overleaf"] .preview-panel:not(:has(> #comment-panel:not([hidden]))) > .pdf-scroll::-webkit-scrollbar-track { margin-top: var(--pdf-toolbar-space); }
+
+/* Glass that floats above content */
+body[data-ui-theme="overleaf"] :is(.layout-menu > div, .account-menu-panel, .preview-toolbar .advanced-fields, .workbench-notice, .pdf-find) {
+  --muted: #4b5870; background: var(--glass-menu); backdrop-filter: var(--glass-blur); border-color: rgba(255, 255, 255, 0.75); box-shadow: var(--glass-shadow), var(--shadow-soft);
+}
+body[data-ui-theme="overleaf"] :is(.pane-collapse, .files-collapse) { background: var(--glass-menu); backdrop-filter: var(--glass-blur); }
+body[data-ui-theme="overleaf"] .files-collapse:is(:hover, :focus-visible):not(:disabled) { background: #eef2ff; }
+body[data-ui-theme="overleaf"] dialog { --muted: #4b5870; background: var(--glass-dialog); backdrop-filter: blur(34px) saturate(1.5); border-color: rgba(255, 255, 255, 0.75); border-radius: 24px; }
+body[data-ui-theme="overleaf"] dialog::backdrop { background: rgba(17, 24, 39, 0.18); backdrop-filter: none; }
+
+/* Solid for anyone who asks the system for less transparency or more contrast. */
+@media (prefers-reduced-transparency: reduce), (prefers-contrast: more) {
+  body[data-ui-theme="overleaf"] { --glass-bar: #ffffff; --glass-menu: #ffffff; --glass-dialog: #ffffff; --glass-blur: none; }
+  body[data-ui-theme="overleaf"] dialog { backdrop-filter: none; }
+}
+/* Windows contrast themes drop shadows: draw the edges. */
+@media (forced-colors: active) {
+  body[data-ui-theme="overleaf"] :is(.files-panel, .editor-panel, .preview-panel, .preview-toolbar, .dashboard-sidebar, #history-files, #history-comparison-panel, #revision-panel, #log-panel) { border: 1px solid CanvasText; }
+}

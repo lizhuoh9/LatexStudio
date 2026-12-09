@@ -125,7 +125,8 @@ describe('user-selected Overleaf home/editor layout retains real application con
   })
   it('keeps compile-toolbar text readable across hover, focus and expanded states', () => {
     for (const selector of ['.advanced-compile > summary:is(:hover, :focus-visible)', '.advanced-compile[open] > summary', '#log-open:is(:hover, :focus-visible)', '#log-open[aria-expanded="true"]']) expect(layout).toContain(selector)
-    expect(layout).toContain('background: #e4e9f3; color: #111827; border-color: #a9b5cc;')
+    expect(layout).toContain('.advanced-compile[open] > summary { background: #2d47d1; color: #ffffff; }')
+    expect(contrast('#ffffff', '#2d47d1')).toBeGreaterThanOrEqual(4.5)
     expect(layout).toContain('.preview-toolbar summary):focus-visible { outline: 2px solid #3b58eb; outline-offset: 2px; }')
     expect(contrast('#111827', '#e4e9f3')).toBeGreaterThanOrEqual(4.5)
     expect(contrast('#111827', '#f4f6fa')).toBeGreaterThanOrEqual(4.5)
@@ -135,15 +136,14 @@ describe('user-selected Overleaf home/editor layout retains real application con
     expect(html).toContain('<details class="advanced-compile"><summary aria-label="编译选项"')
     expect(layout).toContain('.preview-toolbar { position: relative;')
     expect(layout).toContain('.preview-toolbar .advanced-compile { position: static;')
-    expect(layout).toContain('display: inline-flex; flex-wrap: nowrap; align-items: center; gap: 8px;')
-    expect(layout).toContain('.preview-toolbar .advanced-fields { color: var(--text); right: 8px; top: calc(100% + 6px); max-width: calc(100% - 16px);')
+    expect(layout).toContain('display: inline-flex; flex-wrap: nowrap; align-items: center; justify-content: center; width: 24px;')
+    expect(layout).toContain('.preview-toolbar .advanced-fields { color: var(--text); left: 8px; right: auto; top: calc(100% + 6px); max-width: calc(100% - 16px);')
   })
   it('matches the DeepSeek Harness ice-slate frame, white editor and cobalt/teal actions', () => {
     expect(layout).toContain('--nav-bg: #f4f6fa;'); expect(layout).toContain('--frame-bg: #f9fafd;')
     expect(layout).toContain('background: #3b58eb;'); expect(base).toContain('.editor-panel { background: var(--surface-paper);')
     expect(contrast('#111827', '#f4f6fa')).toBeGreaterThanOrEqual(4.5)
     expect(contrast('#ffffff', '#3b58eb')).toBeGreaterThanOrEqual(4.5)
-    expect(contrast('#ffffff', '#0b8475')).toBeGreaterThanOrEqual(4.5)
   })
   it('renders all five editor toolbar icons at a uniform SVG box size', () => {
     for (const id of ['edit-undo', 'edit-redo', 'edit-bold', 'edit-italic', 'edit-search']) {

@@ -5,12 +5,12 @@
 #file-tree .directory-entry:hover:not(:disabled) { background: var(--surface-hover); color: var(--text); }
 #file-tree .directory-entry::before { content: ""; flex: 0 0 auto; width: 0; height: 0; border-top: 3px solid transparent; border-bottom: 3px solid transparent; border-left: 4px solid currentColor; transform-origin: 2px 3px; transition: transform 140ms ease; }
 #file-tree .directory-entry[aria-expanded="true"]::before { transform: rotate(90deg); }
-#file-tree .directory-entry > span { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 12px; }
+#file-tree .directory-entry > span { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 13px; }
 #file-tree .file-entry { min-height: 30px; padding: 5px 8px; }
 #file-tree .file-entry::before { content: none; display: none; }
 #file-tree .file-entry > span { min-width: 0; }
 #file-tree .file-entry > small { flex-shrink: 0; white-space: nowrap; font-variant-numeric: tabular-nums; }
-#file-tree .file-tree-empty { padding: 5px 8px; color: var(--muted); font-size: 10px; }
+#file-tree .file-tree-empty { padding: 5px 8px; color: var(--muted); font-size: 11px; }
 #file-tree .file-icon { display: block; flex: 0 0 18px; width: 18px; height: 18px; overflow: visible; pointer-events: none; }
 #file-tree .file-icon-tex { color: #2563eb; }
 #file-tree .file-icon-bibliography { color: #d97706; }

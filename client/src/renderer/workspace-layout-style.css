@@ -26,18 +26,18 @@ body[data-ui-theme="overleaf"] .project-heading strong { max-width: min(42vw,620
 body[data-ui-theme="overleaf"] #cloud-open { background: transparent; color: var(--text-secondary); padding-inline: 10px; border-radius: 9px; min-height: 30px; }
 body[data-ui-theme="overleaf"] #cloud-open:hover:not(:disabled) { background: var(--control-hover); color: var(--text); }
 body[data-ui-theme="overleaf"] #cloud-open::before { display: none; }
-body[data-ui-theme="overleaf"] .share-button { background: #3b58eb; color: #fff; border-radius: 999px; padding-inline: 16px; min-height: 30px; font-weight: 600; box-shadow: 0 2px 6px rgba(59, 88, 235, 0.24); }
-body[data-ui-theme="overleaf"] .share-button:hover:not(:disabled) { background: #2d47d1; }
+body[data-ui-theme="overleaf"] .share-button { background: #ffffff; color: #2a44c4; border: 1px solid #c7d4fe; border-radius: 999px; padding-inline: 16px; min-height: 30px; font-weight: 600; }
+body[data-ui-theme="overleaf"] .share-button:hover:not(:disabled) { background: #eef2ff; color: #1d32a3; }
 body[data-ui-theme="overleaf"] .account-menu > summary:hover { background: var(--control-hover); }
 body[data-ui-theme="overleaf"] #account-label { color: var(--nav-text); font-weight: 500; }
 body[data-ui-theme="overleaf"] .account-menu-panel { color: var(--text); }
 body[data-ui-theme="overleaf"] .account-menu-panel button { color: var(--text-secondary); }
-.layout-menu { position: relative; font-size: 12px; }
-.layout-menu > summary { cursor: pointer; list-style: none; white-space: nowrap; color: var(--text-secondary); padding: 5px 10px; border-radius: 9px; font-weight: 500; transition: background-color var(--motion-fast) var(--ease-spring), color var(--motion-fast) var(--ease-spring); }
+.layout-menu { position: relative; font-size: 13px; }
+.layout-menu > summary { display: inline-flex; align-items: center; gap: 6px; cursor: pointer; list-style: none; white-space: nowrap; color: var(--text-secondary); padding: 5px 10px; border-radius: 9px; font-weight: 500; transition: background-color var(--motion-fast) var(--ease-spring), color var(--motion-fast) var(--ease-spring); }
 .layout-menu > summary::-webkit-details-marker { display: none; }
 .layout-menu > summary:hover, .layout-menu[open] > summary { background: var(--control-hover); color: var(--text); }
 .layout-menu > div { position: absolute; z-index: 75; right: 0; top: calc(100% + 10px); width: 164px; display: grid; gap: 2px; padding: 6px; background: #fff; border: 1px solid var(--frame-border); box-shadow: var(--shadow-dialog); border-radius: 13px; }
-.layout-menu button { background: transparent; color: var(--text-secondary); justify-content: flex-start; border-radius: 8px; min-height: 32px; padding: 5px 9px; font-size: 12px; }
+.layout-menu button { background: transparent; color: var(--text-secondary); justify-content: flex-start; border-radius: 8px; min-height: 32px; padding: 5px 9px; font-size: 13px; }
 .layout-menu button:hover:not(:disabled) { background: #eef2f9; color: var(--text); }
 .layout-menu button[aria-pressed="true"]::after { content: '✓'; margin-left: auto; color: #3b58eb; font-weight: 700; }
 .project-home { display: grid; grid-template-columns: 260px minmax(0,1fr); min-height: 0; color: var(--nav-text); background: var(--frame-bg); }
@@ -60,7 +60,7 @@ body[data-ui-theme="overleaf"] #project-library .pl-heading-actions { width: 100
 body[data-ui-theme="overleaf"] #project-library-search { width: auto; flex: 1; }
 body[data-ui-theme="overleaf"] #project-library-list { background: transparent; }
 body[data-ui-theme="overleaf"] #project-library .pl-columns { background: transparent; }
-.dashboard-actions button { min-height: 35px; border-radius: 999px; padding: 6px 16px; font-size: 12px; font-weight: 500; }
+.dashboard-actions button { min-height: 35px; border-radius: 999px; padding: 6px 16px; font-size: 13px; font-weight: 500; }
 .dashboard-actions #project-create { background: #3b58eb; color: #fff; font-weight: 600; box-shadow: 0 2px 8px rgba(59, 88, 235, 0.26); }
 .dashboard-actions #project-create:hover:not(:disabled) { background: #2d47d1; }
 .dashboard-actions #project-open, .dashboard-actions #home-join { background: #ffffff; border: 1px solid #cbd3e2; color: var(--nav-text); box-shadow: 0 1px 3px rgba(15, 23, 42, 0.04); }
@@ -89,10 +89,10 @@ body[data-ui-theme="overleaf"] .files-panel .panel-heading { min-height: 36px; b
 body[data-ui-theme="overleaf"] .files-panel button.text-button { color: var(--accent); border-radius: 8px; font-weight: 600; }
 body[data-ui-theme="overleaf"] .files-panel button.text-button:hover:not(:disabled) { background: var(--accent-subtle); color: var(--accent-hover); }
 body[data-ui-theme="overleaf"] .project-actions { margin: 0; padding: 8px 10px; gap: 6px; flex-wrap: wrap; border-bottom: 1px solid var(--frame-border); background: rgba(255, 255, 255, 0.55); }
-body[data-ui-theme="overleaf"] #project-sync { background: #0b8475; color: #fff; border: 1px solid transparent; border-radius: 8px; font-size: 11px; min-height: 28px; padding: 3px 10px; }
-body[data-ui-theme="overleaf"] #project-sync:hover:not(:disabled) { background: #086e61; }
-body[data-ui-theme="overleaf"] #project-sync:disabled { opacity: 1; background: #e7ebf3; color: #6c778b; border-color: #d4dce9; }
-body[data-ui-theme="overleaf"] #project-settings { color: var(--text-secondary); min-height: 28px; font-size: 11px; border-radius: 8px; padding: 3px 8px; }
+body[data-ui-theme="overleaf"] #project-sync { background: #eef2ff; color: #2a44c4; border: 1px solid #c7d4fe; border-radius: 8px; font-size: 12px; min-height: 28px; padding: 3px 10px; }
+body[data-ui-theme="overleaf"] #project-sync:hover:not(:disabled) { background: #dfe7ff; }
+body[data-ui-theme="overleaf"] #project-sync:disabled { opacity: 1; background: #e7ebf3; color: #566176; border-color: #d4dce9; }
+body[data-ui-theme="overleaf"] #project-settings { color: var(--text-secondary); min-height: 28px; font-size: 12px; border-radius: 8px; padding: 3px 8px; }
 body[data-ui-theme="overleaf"] #project-settings:hover:not(:disabled) { background: var(--control-hover); color: var(--text); }
 body[data-ui-theme="overleaf"] #project-sync-status { display: none; }
 body[data-ui-theme="overleaf"] #file-tree-context { display: none; }
@@ -105,7 +105,7 @@ body[data-ui-theme="overleaf"] .file-tree button:hover:not(:disabled) { backgrou
 body[data-ui-theme="overleaf"] .file-tree .active { background: #eef2ff; color: #243cb8; }
 body[data-ui-theme="overleaf"] .file-tree small, body[data-ui-theme="overleaf"] .file-tree .empty, body[data-ui-theme="overleaf"] .panel-footer { color: var(--nav-muted); }
 body[data-ui-theme="overleaf"] .file-tree .tree-children { border-color: #dbe2ef; }
-body[data-ui-theme="overleaf"] .panel-footer { background: var(--panel-bg); border-color: var(--frame-border); font-size: 10px; }
+body[data-ui-theme="overleaf"] .panel-footer { background: var(--panel-bg); border-color: var(--frame-border); font-size: 11px; }
 .outline-panel { display: flex; flex-direction: column; min-width: 0; min-height: 0; overflow: hidden; border-top: 1px solid var(--frame-border); }
 body[data-ui-theme="overleaf"] .editor-panel { grid-area: source; position: relative; border-right: 1px solid var(--frame-border); }
 #source-preview-splitter { position: absolute; inset: 0 -2px 0 auto; width: 6px; z-index: 20; cursor: col-resize; touch-action: none; background: transparent; transition: background-color 140ms ease; }
@@ -117,6 +117,18 @@ body[data-ui-theme="overleaf"] .editor-panel { grid-area: source; position: rela
 .workspace:has(.preview-panel[hidden]) .pane-collapse { grid-area: source; justify-self: end; transform: none; margin-right: 4px; }
 .workspace:has(.editor-panel[hidden]) .pane-collapse { transform: none; margin-left: 4px; }
 body[data-history="open"] .pane-collapse { display: none; }
+/* The same kind of button on the divider of the file column; it waits at the left edge while the column is collapsed. */
+.files-collapse { grid-area: files; justify-self: end; align-self: center; z-index: 22; display: grid; place-items: center; width: 18px; height: 32px; min-width: 0; min-height: 0; padding: 0; transform: translateX(50%); background: #fff; color: #4b5870; border: 1px solid #cbd3e2; border-radius: 9px; box-shadow: 0 1px 3px rgba(15, 23, 42, 0.08); opacity: .88; }
+.files-collapse:is(:hover, :focus-visible):not(:disabled) { background: #eef2ff; color: #2a44c4; opacity: 1; }
+.files-collapse:active:not(:disabled) { transform: translateX(50%); }
+.files-collapse::before { content: ''; display: block; width: 5px; height: 5px; border-right: 1.5px solid currentColor; border-bottom: 1.5px solid currentColor; transform: translateX(1.5px) rotate(135deg); }
+.files-collapse[aria-expanded="false"]::before { transform: translateX(-1.5px) rotate(-45deg); }
+.workspace:has(.files-panel[hidden]) .files-collapse { grid-area: source; justify-self: start; transform: none; border-left: 0; border-radius: 0 9px 9px 0; }
+/* With the source collapsed too, its own button already waits at this edge: sit above it. */
+.workspace:has(.files-panel[hidden]):has(.editor-panel[hidden]) .files-collapse { grid-area: preview; margin-bottom: 84px; }
+/* Room for the button at the left edge, so it covers no line number. */
+.workspace:has(.files-panel[hidden]) #source-editor { padding-left: 14px; background: var(--surface-canvas); }
+body[data-history="open"] .files-collapse { display: none; }
 .pane-collapse button { display: grid; place-items: center; width: 16px; height: 28px; min-width: 0; min-height: 0; padding: 0; background: transparent; color: #4b5870; border-radius: 6px; box-shadow: none; }
 .pane-collapse button:hover:not(:disabled) { background: #eef2ff; color: #2a44c4; }
 .pane-collapse button:focus-visible { outline: 2px solid #3b58eb; outline-offset: 1px; }
@@ -125,8 +137,8 @@ body[data-history="open"] .pane-collapse { display: none; }
 #pane-collapse-source[aria-expanded="true"]::before, #pane-collapse-preview[aria-expanded="false"]::before { transform: translateX(1.5px) rotate(135deg); }
 #pane-collapse-source[aria-expanded="false"]::before, #pane-collapse-preview[aria-expanded="true"]::before { transform: translateX(-1.5px) rotate(-45deg); }
 body[data-ui-theme="overleaf"] .editor-tabs { min-height: 36px; background: var(--nav-bg); color: var(--nav-text); padding: 4px 10px 0; border: 0; border-bottom: 1px solid var(--frame-border); }
-body[data-ui-theme="overleaf"] .editor-tabs h2 { background: #ffffff; color: var(--nav-text); height: 32px; flex: 0 1 auto; max-width: 56%; padding: 0 12px; border-radius: 9px 9px 0 0; border: 1px solid var(--frame-border); border-bottom: 0; font-size: 12px; }
-body[data-ui-theme="overleaf"] #save-state { color: var(--nav-muted); font-size: 11px; }
+body[data-ui-theme="overleaf"] .editor-tabs h2 { background: #ffffff; color: var(--nav-text); height: 32px; flex: 0 1 auto; max-width: 56%; padding: 0 12px; border-radius: 9px 9px 0 0; border: 1px solid var(--frame-border); border-bottom: 0; font-size: 13px; }
+body[data-ui-theme="overleaf"] #save-state { color: var(--nav-muted); font-size: 12px; }
 body[data-ui-theme="overleaf"] #save-state.dirty { color: #b45309; }
 body[data-ui-theme="overleaf"] #file-save { background: #eef2ff; border: 1px solid #c7d4fe; color: #2a44c4; padding: 3px 11px; border-radius: 8px; min-height: 26px; font-weight: 600; }
 body[data-ui-theme="overleaf"] #file-save:hover:not(:disabled) { background: #dfe7ff; color: #1d32a3; }
@@ -135,28 +147,41 @@ body[data-ui-theme="overleaf"] #file-save kbd { display: none; }
 .editor-toolbar button { display: inline-flex; align-items: center; justify-content: center; width: 28px; height: 28px; min-width: 28px; min-height: 28px; padding: 0; color: inherit; border-radius: 6px; }
 .editor-toolbar button svg { width: 15px; height: 15px; display: block; flex: none; }
 .tool-separator { height: 14px; width: 1px; margin-inline: 5px; background: var(--border-strong); }
-.source-mode { margin-left: auto; padding: 2px 10px; color: #2a44c4; background: #eef2ff; border: 1px solid #c7d4fe; border-radius: 999px; font-size: 10px; font-weight: 600; }
 body[data-ui-theme="overleaf"] .preview-panel { grid-area: preview; background: var(--pdf-desk); }
-body[data-ui-theme="overleaf"] .preview-toolbar { position: relative; background: var(--nav-bg); color: var(--nav-text); min-height: 36px; border-bottom: 1px solid var(--frame-border); padding: 4px 10px; flex-wrap: wrap; gap: 6px; }
-.compile-actions { display: flex; align-items: center; gap: 5px; }
-body[data-ui-theme="overleaf"] #compile { display: block; max-width: 210px; overflow: hidden; text-overflow: ellipsis; min-width: 92px; min-height: 28px; padding: 3px 14px; border-radius: 999px; background: #3b58eb; color: #fff; font-weight: 600; box-shadow: 0 2px 6px rgba(59, 88, 235, 0.24); }
+body[data-ui-theme="overleaf"] .preview-toolbar { position: relative; z-index: 30; container-type: inline-size; background: var(--nav-bg); color: var(--nav-text); min-height: 36px; border-bottom: 1px solid var(--frame-border); padding: 4px 8px; flex-wrap: wrap; gap: 6px; }
+.compile-actions { display: flex; align-items: center; gap: 2px; }
+/* The toolbar keeps to one row by giving way in this order; wrapping is only the last resort. The PDF scrolls continuously,
+   so the page arrows go first and, near the smallest window, the page number goes last; the main file stays in the tooltip and spoken name of Compile, and lends its place to Stop. */
+@container (max-width: 640px) { #compile #compile-file { max-width: 60px; } .compile-actions:has(#cancel-compile:not(:disabled)) #compile-file { display: none; } }
+@container (max-width: 548px) { #pdf-previous, #pdf-next { display: none !important; } }
+@container (max-width: 500px) { #compile-file { display: none; } }
+@container (max-width: 456px) { .compile-actions:has(#cancel-compile:not(:disabled)) #pdf-download { display: none; } }
+@container (max-width: 426px) { #pdf-position { display: none; } }
+/* Compile and its options are one split button. */
+body[data-ui-theme="overleaf"] #compile { gap: 5px; min-height: 28px; padding: 3px 11px; border-radius: 8px 0 0 8px; background: #3b58eb; color: #fff; font-weight: 600; }
+#compile .ui-icon { width: 11px; height: 11px; }
+#compile-file { max-width: 110px; overflow: hidden; text-overflow: ellipsis; }
+#compile-file:empty { display: none; }
 body[data-ui-theme="overleaf"] #compile:hover:not(:disabled) { background: #2d47d1; }
-body[data-ui-theme="overleaf"] #cancel-compile { min-width: 0; min-height: 28px; padding: 3px 12px; font-size: 12px; font-weight: 600; border-radius: 999px; background: #fef2f2; color: #dc2626; border: 1px solid #fecaca; }
-body[data-ui-theme="overleaf"] #cancel-compile:hover:not(:disabled) { background: #fee2e2; color: #b91c1c; border-color: #fca5a5; }
+body[data-ui-theme="overleaf"] #cancel-compile { min-width: 28px; min-height: 28px; padding: 0; border-radius: 8px; background: #fef2f2; color: #b91c1c; border: 1px solid #fecaca; }
+body[data-ui-theme="overleaf"] #cancel-compile:hover:not(:disabled) { background: #fee2e2; color: #991b1b; border-color: #fca5a5; }
 body[data-ui-theme="overleaf"] #cancel-compile:disabled { display: none; }
-body[data-ui-theme="overleaf"] .preview-toolbar .advanced-compile { position: static; color: var(--nav-text); }
-body[data-ui-theme="overleaf"] .preview-toolbar .advanced-compile > summary { display: inline-flex; flex-wrap: nowrap; align-items: center; gap: 8px; min-height: 28px; padding: 3px 10px; line-height: 1.2; white-space: nowrap; list-style: none; color: #111827; background: #ffffff; border: 1px solid #cbd3e2; border-radius: 8px; }
+body[data-ui-theme="overleaf"] .preview-toolbar .advanced-compile { position: static; color: var(--nav-text); margin: 0 6px 0 1px; }
+body[data-ui-theme="overleaf"] .preview-toolbar .advanced-compile > summary { display: inline-flex; flex-wrap: nowrap; align-items: center; justify-content: center; width: 24px; min-height: 28px; padding: 0; line-height: 1.2; list-style: none; color: #ffffff; background: #3b58eb; border-radius: 0 8px 8px 0; }
+.preview-toolbar .advanced-compile > summary > span { display: none; }
 body[data-ui-theme="overleaf"] .preview-toolbar .advanced-compile > summary::-webkit-details-marker { display: none; }
 body[data-ui-theme="overleaf"] .preview-toolbar .advanced-compile > summary::marker { content: ''; }
 body[data-ui-theme="overleaf"] .preview-toolbar .advanced-compile > summary::after { content: ''; display: block; flex: 0 0 auto; width: 6px; height: 6px; border-right: 1.5px solid currentColor; border-bottom: 1.5px solid currentColor; transform: translateY(-2px) rotate(45deg); }
 body[data-ui-theme="overleaf"] .preview-toolbar .advanced-compile[open] > summary::after { transform: translateY(2px) rotate(225deg); }
-body[data-ui-theme="overleaf"] .preview-toolbar .advanced-compile > summary:is(:hover, :focus-visible), body[data-ui-theme="overleaf"] .preview-toolbar .advanced-compile[open] > summary { background: #e4e9f3; color: #111827; border-color: #a9b5cc; }
+body[data-ui-theme="overleaf"] .preview-toolbar .advanced-compile > summary:is(:hover, :focus-visible), body[data-ui-theme="overleaf"] .preview-toolbar .advanced-compile[open] > summary { background: #2d47d1; color: #ffffff; }
 body[data-ui-theme="overleaf"] :is(.editor-toolbar, .preview-toolbar) :is(button.text-button, button.icon-button):is(:hover, :focus-visible):not(:disabled) { background: #e4e9f3; color: #111827; }
 body[data-ui-theme="overleaf"] :is(.editor-toolbar button, .preview-toolbar button, .preview-toolbar summary):focus-visible { outline: 2px solid #3b58eb; outline-offset: 2px; }
-body[data-ui-theme="overleaf"] .pdf-controls { flex-wrap: wrap; flex-shrink: 0; }
+body[data-ui-theme="overleaf"] .pdf-controls { flex-wrap: nowrap; flex-shrink: 0; }
+.pdf-controls .ui-icon { width: 14px; height: 14px; }
+body[data-ui-theme="overleaf"] .pdf-controls .icon-button { width: 26px; min-width: 26px; padding: 0; }
 body[data-ui-theme="overleaf"] .pdf-controls button:is(:hover, :focus-visible):not(:disabled) { background: #e4e9f3; color: #111827; }
-body[data-ui-theme="overleaf"] .preview-toolbar .advanced-fields { color: var(--text); right: 8px; top: calc(100% + 6px); max-width: calc(100% - 16px); border-radius: 13px; }
-body[data-ui-theme="overleaf"] .environment { color: var(--nav-muted); font-size: 10px; max-width: 130px; flex: 1; }
+body[data-ui-theme="overleaf"] .preview-toolbar .advanced-fields { color: var(--text); left: 8px; right: auto; top: calc(100% + 6px); max-width: calc(100% - 16px); border-radius: 13px; }
+body[data-ui-theme="overleaf"] .environment { color: var(--nav-muted); font-size: 11px; max-width: 130px; flex: 1; }
 body[data-ui-theme="overleaf"] .pdf-controls { margin-left: auto; color: var(--text-secondary); }
 body[data-ui-theme="overleaf"] .pdf-controls button, body[data-ui-theme="overleaf"] #pdf-position { color: inherit; }
 body[data-ui-theme="overleaf"] .pdf-empty { top: 34%; color: var(--nav-muted); }
@@ -181,26 +206,26 @@ body[data-history="open"] .history-back:hover:not(:disabled) { background: var(-
 .history-view-heading { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; min-height: 44px; gap: 8px; padding: 6px 14px; background: var(--panel-bg); color: var(--nav-text); border-bottom: 1px solid var(--frame-border); }
 .history-view-heading > div { min-width: 0; display: grid; gap: 2px; }
 #revision-file-name { overflow-wrap: anywhere; font-weight: 600; }
-#revision-selected-time { font-size: 11px; color: var(--nav-muted); }
+#revision-selected-time { font-size: 12px; color: var(--nav-muted); }
 .history-view-heading > .revision-restore-actions { display: flex; flex-wrap: wrap; gap: 6px; }
 /* What the last restore did (or why it did not), kept under the buttons until another version is chosen. */
-.revision-restore-result { margin: 0; padding: 7px 14px; font-size: 12px; line-height: 1.5; white-space: pre-wrap; border-bottom: 1px solid var(--frame-border); background: #eff6ff; color: #1e3a8a; }
+.revision-restore-result { margin: 0; padding: 7px 14px; font-size: 13px; line-height: 1.5; white-space: pre-wrap; border-bottom: 1px solid var(--frame-border); background: #eff6ff; color: #1e3a8a; }
 .revision-restore-result[data-kind="error"] { background: #fef2f2; color: #991b1b; }
 .revision-restore-result[data-kind="done"] { background: #f0fdf4; color: #166534; }
-.history-view-heading #revision-restore, .history-view-heading #revision-restore-project { background: #fff; color: var(--text); border: 1px solid var(--border-strong); border-radius: 999px; font-size: 11px; padding: 4px 14px; }
-.history-range { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; padding: 8px 12px; border-bottom: 1px solid var(--frame-border); background: var(--frame-bg); font-size: 11px; color: var(--text-secondary); }
+.history-view-heading #revision-restore, .history-view-heading #revision-restore-project { background: #fff; color: var(--text); border: 1px solid var(--border-strong); border-radius: 999px; font-size: 12px; padding: 4px 14px; }
+.history-range { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; padding: 8px 12px; border-bottom: 1px solid var(--frame-border); background: var(--frame-bg); font-size: 12px; color: var(--text-secondary); }
 .history-range label { display: flex; align-items: center; gap: 6px; margin: 0; }
-.history-range select { width: auto; max-width: 220px; padding: 4px 8px; font-size: 11px; }
+.history-range select { width: auto; max-width: 220px; padding: 4px 8px; font-size: 12px; }
 .history-range > div { margin-left: auto; display: flex; gap: 4px; }
 .history-range button { min-height: 26px; padding: 2px 8px; color: var(--text); background: #fff; border: 1px solid var(--border-strong); }
-.history-provenance { margin: 0; padding: 6px 12px; color: var(--muted); font-size: 11px; white-space: pre-wrap; overflow-wrap: anywhere; background: var(--frame-bg); border-bottom: 1px solid var(--frame-border); }
+.history-provenance { margin: 0; padding: 6px 12px; color: var(--muted); font-size: 12px; white-space: pre-wrap; overflow-wrap: anywhere; background: var(--frame-bg); border-bottom: 1px solid var(--frame-border); }
 #history-source { flex: 1; min-height: 0; min-width: 0; overflow: auto; }
 @media (max-width: 1100px) { body[data-ui-theme="overleaf"][data-history="open"] #editor-workspace .workspace:has(#history-files:not([hidden])) { grid-template-columns: 160px minmax(280px,1fr) 270px; } }
 body[data-ui-theme="overleaf"] #log-panel { grid-area: logs; background: var(--surface-canvas); border-left: 1px solid var(--frame-border); border-top: 1px solid var(--frame-border); }
 body[data-ui-theme="overleaf"] #log-panel > .panel-heading { min-height: 34px; background: var(--panel-bg); }
-body[data-ui-theme="overleaf"] #log-open { color: #111827; font-size: 11px; border-radius: 8px; padding: 3px 9px; border: 1px solid transparent; }
+body[data-ui-theme="overleaf"] #log-open { color: #111827; min-width: 28px; min-height: 28px; border-radius: 8px; padding: 0; border: 1px solid transparent; }
 body[data-ui-theme="overleaf"] #log-open:is(:hover, :focus-visible), body[data-ui-theme="overleaf"] #log-open[aria-expanded="true"] { background: #e4e9f3; color: #111827; border-color: #cbd3e2; }
-body[data-ui-theme="overleaf"] #pdf-download { color: #111827; font-size: 11px; border-radius: 8px; padding: 3px 9px; border: 1px solid transparent; white-space: nowrap; }
+body[data-ui-theme="overleaf"] #pdf-download { color: #111827; min-width: 28px; min-height: 28px; border-radius: 8px; padding: 0; border: 1px solid transparent; }
 body[data-ui-theme="overleaf"] #pdf-download:is(:hover, :focus-visible):not(:disabled) { background: #e4e9f3; color: #111827; border-color: #cbd3e2; }
 @media (max-width: 1200px) {
   body[data-ui-theme="overleaf"] { --file-tree-width: 240px; }
@@ -218,11 +243,11 @@ body[data-ui-theme="overleaf"] #pdf-download:is(:hover, :focus-visible):not(:dis
 /* Read-only image view: covers the source pane, keeps the editor (and any draft) underneath. */
 .image-viewer { position: absolute; inset: 0; z-index: 4; display: flex; flex-direction: column; background: var(--surface-paper, #fff); }
 .image-viewer[hidden] { display: none; }
-.image-viewer-bar { display: flex; align-items: center; gap: 10px; min-height: 40px; padding: 6px 12px; border-bottom: 1px solid var(--frame-border, #ddd); font-size: 12px; }
+.image-viewer-bar { display: flex; align-items: center; gap: 10px; min-height: 40px; padding: 6px 12px; border-bottom: 1px solid var(--frame-border, #ddd); font-size: 13px; }
 .image-viewer-bar strong { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 #image-viewer-size { color: var(--muted, #666); white-space: nowrap; }
 .image-viewer-actions { margin-left: auto; display: flex; align-items: center; gap: 6px; }
-.image-viewer-actions .secondary { min-height: 26px; padding: 2px 10px; font-size: 11px; }
+.image-viewer-actions .secondary { min-height: 26px; padding: 2px 10px; font-size: 12px; }
 .image-viewer-actions .secondary[aria-pressed="true"] { border-color: var(--accent, #2563eb); color: var(--accent, #2563eb); }
 .image-viewer-stage { flex: 1; min-height: 0; overflow: auto; display: grid; place-items: center; padding: 16px;
   background-color: #f3f4f6; background-image: linear-gradient(45deg, #e5e7eb 25%, transparent 25%, transparent 75%, #e5e7eb 75%), linear-gradient(45deg, #e5e7eb 25%, transparent 25%, transparent 75%, #e5e7eb 75%);
